@@ -284,12 +284,7 @@ class TimerService : Service() {
 
     private fun stopForegroundSafely() {
         runCatching {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                stopForeground(STOP_FOREGROUND_REMOVE)
-            } else {
-                @Suppress("DEPRECATION")
-                stopForeground(true)
-            }
+            stopForeground(STOP_FOREGROUND_REMOVE)
         }
     }
 
@@ -325,7 +320,7 @@ class TimerService : Service() {
 
         return builder
             .setSmallIcon(R.drawable.ic_play)
-            .setContentTitle("${state.mode.label} · ${state.formattedTime}")
+            .setContentTitle("${getString(state.mode.titleResId)} · ${state.formattedTime}")
             .setContentText(getString(R.string.app_name))
             .setContentIntent(openIntent)
             .setOngoing(true)

@@ -1,10 +1,11 @@
 package com.sadepomodoro.app.model
 
 import android.graphics.Color
+import com.sadepomodoro.app.R
 
 data class AppTheme(
     val id: String,
-    val name: String,
+    val nameResId: Int,
     val isLight: Boolean,
     val background: Int,
     val surface: Int,
@@ -23,7 +24,7 @@ data class AppTheme(
         val ALL: List<AppTheme> = listOf(
             AppTheme(
                 id = "midnight_ink",
-                name = "Gece Mürekkebi",
+                nameResId = R.string.theme_midnight_ink,
                 isLight = false,
                 background = Color.parseColor("#0F1117"),
                 surface = Color.parseColor("#181B24"),
@@ -37,7 +38,7 @@ data class AppTheme(
             ),
             AppTheme(
                 id = "linen_clay",
-                name = "Keten & Kil",
+                nameResId = R.string.theme_linen_clay,
                 isLight = true,
                 background = Color.parseColor("#F7F4EF"),
                 surface = Color.parseColor("#EDE7DD"),
@@ -51,7 +52,7 @@ data class AppTheme(
             ),
             AppTheme(
                 id = "sage_calm",
-                name = "Adaçayı Sükuneti",
+                nameResId = R.string.theme_sage_calm,
                 isLight = true,
                 background = Color.parseColor("#EEF2ED"),
                 surface = Color.parseColor("#E1E8DF"),
@@ -65,7 +66,7 @@ data class AppTheme(
             ),
             AppTheme(
                 id = "nordic_dusk",
-                name = "Kuzey Gece Mavisi",
+                nameResId = R.string.theme_nordic_dusk,
                 isLight = false,
                 background = Color.parseColor("#131A27"),
                 surface = Color.parseColor("#1C2537"),
@@ -79,7 +80,7 @@ data class AppTheme(
             ),
             AppTheme(
                 id = "soft_lavender",
-                name = "Lavanta Sis",
+                nameResId = R.string.theme_soft_lavender,
                 isLight = true,
                 background = Color.parseColor("#F5F3F9"),
                 surface = Color.parseColor("#EAE5F4"),
@@ -93,7 +94,7 @@ data class AppTheme(
             ),
             AppTheme(
                 id = "pure_onyx",
-                name = "AMOLED Saf Siyah",
+                nameResId = R.string.theme_pure_onyx,
                 isLight = false,
                 background = Color.parseColor("#000000"),
                 surface = Color.parseColor("#121212"),

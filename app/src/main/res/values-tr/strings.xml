@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sade Pomodoro</string>
+    <string name="mode_focus">Odak</string>
+    <string name="mode_short_break">Kısa Mola</string>
+    <string name="mode_long_break">Uzun Mola</string>
+    <string name="action_start">Başlat</string>
+    <string name="action_pause">Duraklat</string>
+    <string name="action_resume">Devam Et</string>
+    <string name="action_reset">Sıfırla</string>
+    <string name="action_skip">Sonraki</string>
+    <string name="theme_title">Tema ve Ayarlar</string>
+    <string name="section_themes">Tema Seçimi</string>
+    <string name="section_presets">Süre Profili</string>
+    <string name="section_gestures">Döndürme Geçişleri</string>
+    <string name="gestures_title">Telefonu Döndürerek Kontrol</string>
+    <string name="gestures_desc">Yatay sağ/sol: mod değiştir · Yüzüstü/ters: başlat-duraklat</string>
+    <string name="state_on">Açık</string>
+    <string name="state_off">Kapalı</string>
+    <string name="close">Tamam</string>
+    <string name="notif_channel_name">Pomodoro Zamanlayıcı</string>
+    <string name="notif_channel_desc">Aktif odaklanma ve mola sayacı bildirimleri</string>
+    <string name="notif_done_title">Süre tamamlandı</string>
+    <string name="notif_done_focus">Odaklanma seansı bitti. Kısa bir mola zamanı.</string>
+    <string name="notif_done_break">Mola bitti. Yeni odaklanma seansına hazırsın.</string>
+    <string name="action_sound_toggle">Ses aç/kapat</string>
+    <string name="action_theme_settings">Tema ve ayarlar</string>
+    <string name="gesture_rotated_right">Sağa döndürüldü · %1$s</string>
+    <string name="gesture_rotated_left">Sola döndürüldü · %1$s</string>
+    <string name="gesture_upside_down_started">Ters çevrildi · Başlatıldı</string>
+    <string name="gesture_upside_down_paused">Ters çevrildi · Duraklatıldı</string>
+    <string name="gesture_face_down_started">Yüzüstü · Odak başlatıldı</string>
+    <string name="gesture_face_up_paused">Ekran yukarı · Duraklatıldı</string>
+
+    <string name="preset_classic_title">Klasik</string>
+    <string name="preset_classic_subtitle">25 · 5 · 15 dk</string>
+    <string name="preset_deep_title">Derin Odak</string>
+    <string name="preset_deep_subtitle">50 · 10 · 20 dk</string>
+    <string name="preset_sprint_title">Hızlı Sprint</string>
+    <string name="preset_sprint_subtitle">15 · 3 · 10 dk</string>
+
+    <string name="theme_midnight_ink">Gece Mürekkebi</string>
+    <string name="theme_linen_clay">Keten &amp; Kil</string>
+    <string name="theme_sage_calm">Adaçayı Sükuneti</string>
+    <string name="theme_nordic_dusk">Kuzey Gece Mavisi</string>
+    <string name="theme_soft_lavender">Lavanta Sis</string>
+    <string name="theme_pure_onyx">AMOLED Saf Siyah</string>
+</resources>

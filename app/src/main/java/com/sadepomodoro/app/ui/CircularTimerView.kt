@@ -86,7 +86,7 @@ class CircularTimerView @JvmOverloads constructor(
             }
         }
 
-    var subtitleText: String = "ODAK"
+    var subtitleText: String = context.getString(com.sadepomodoro.app.R.string.mode_focus).uppercase()
         set(value) {
             if (field != value) {
                 field = value

@@ -1,9 +1,11 @@
 package com.sadepomodoro.app.model
 
-enum class PomodoroMode(val key: String, val label: String) {
-    FOCUS("focus", "Odak"),
-    SHORT_BREAK("short_break", "Kısa Mola"),
-    LONG_BREAK("long_break", "Uzun Mola");
+import com.sadepomodoro.app.R
+
+enum class PomodoroMode(val key: String, val titleResId: Int) {
+    FOCUS("focus", R.string.mode_focus),
+    SHORT_BREAK("short_break", R.string.mode_short_break),
+    LONG_BREAK("long_break", R.string.mode_long_break);
 
     companion object {
         fun fromKey(key: String?): PomodoroMode =
@@ -13,15 +15,15 @@ enum class PomodoroMode(val key: String, val label: String) {
 
 enum class DurationPreset(
     val id: String,
-    val title: String,
-    val subtitle: String,
+    val titleResId: Int,
+    val subtitleResId: Int,
     val focusMinutes: Int,
     val shortBreakMinutes: Int,
     val longBreakMinutes: Int
 ) {
-    CLASSIC("classic", "Klasik", "25 · 5 · 15 dk", 25, 5, 15),
-    DEEP_WORK("deep", "Derin Odak", "50 · 10 · 20 dk", 50, 10, 20),
-    SPRINT("sprint", "Hızlı Sprint", "15 · 3 · 10 dk", 15, 3, 10);
+    CLASSIC("classic", R.string.preset_classic_title, R.string.preset_classic_subtitle, 25, 5, 15),
+    DEEP_WORK("deep", R.string.preset_deep_title, R.string.preset_deep_subtitle, 50, 10, 20),
+    SPRINT("sprint", R.string.preset_sprint_title, R.string.preset_sprint_subtitle, 15, 3, 10);
 
     fun durationMillis(mode: PomodoroMode): Long {
         val minutes = when (mode) {

@@ -144,13 +144,13 @@ class MainActivity : Activity(), RotationGestureController.Listener {
     override fun onNextModeGesture() {
         val nextMode = timerService?.cycleMode(1) ?: return
         rootLayout.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-        showGestureFeedback(getString(R.string.gesture_rotated_right, nextMode.label))
+        showGestureFeedback(getString(R.string.gesture_rotated_right, getString(nextMode.titleResId)))
     }
 
     override fun onPreviousModeGesture() {
         val prevMode = timerService?.cycleMode(-1) ?: return
         rootLayout.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-        showGestureFeedback(getString(R.string.gesture_rotated_left, prevMode.label))
+        showGestureFeedback(getString(R.string.gesture_rotated_left, getString(prevMode.titleResId)))
     }
 
     override fun onToggleStartPauseGesture() {
@@ -405,7 +405,7 @@ class MainActivity : Activity(), RotationGestureController.Listener {
 
         PomodoroMode.entries.forEach { mode ->
             val tab = TextView(this).apply {
-                text = mode.label
+                text = getString(mode.titleResId)
                 textSize = 13.5f
                 gravity = Gravity.CENTER
                 typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
@@ -555,7 +555,7 @@ class MainActivity : Activity(), RotationGestureController.Listener {
         timerView.progress = state.progress
         timerView.timeText = state.formattedTime
         if (prevState?.mode != state.mode) {
-            timerView.subtitleText = state.mode.label.uppercase()
+            timerView.subtitleText = getString(state.mode.titleResId).uppercase()
         }
 
         // Ekran açık tutma durumu - yalnızca değiştiğinde pencere bayrağını güncelle
@@ -587,7 +587,7 @@ class MainActivity : Activity(), RotationGestureController.Listener {
 
         if (prevState?.mode != state.mode) {
             applyThemeInstant(activeTheme, state.mode)
-        } else if (prevState?.completedFocusInCycle != state.completedFocusInCycle) {
+        } else if (prevState.completedFocusInCycle != state.completedFocusInCycle) {
             updateCycleDots(activeTheme, state.mode, state.completedFocusInCycle)
         }
     }
@@ -604,7 +604,7 @@ class MainActivity : Activity(), RotationGestureController.Listener {
                 val f = anim.animatedValue as Float
                 val blended = AppTheme(
                     id = to.id,
-                    name = to.name,
+                    nameResId = to.nameResId,
                     isLight = to.isLight,
                     background = evaluator.evaluate(f, from.background, to.background) as Int,
                     surface = evaluator.evaluate(f, from.surface, to.surface) as Int,

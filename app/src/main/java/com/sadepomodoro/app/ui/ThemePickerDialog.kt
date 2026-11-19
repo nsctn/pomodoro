@@ -97,7 +97,7 @@ object ThemePickerDialog {
             })
 
             card.addView(TextView(context).apply {
-                text = theme.name
+                text = context.getString(theme.nameResId)
                 textSize = 13f
                 maxLines = 1
                 typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
@@ -142,13 +142,13 @@ object ThemePickerDialog {
             }
 
             item.addView(TextView(context).apply {
-                text = preset.title
+                text = context.getString(preset.titleResId)
                 textSize = 12.5f
                 typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                 setTextColor(if (selected) currentTheme.onAccent else currentTheme.textPrimary)
             })
             item.addView(TextView(context).apply {
-                text = preset.subtitle
+                text = context.getString(preset.subtitleResId)
                 textSize = 11f
                 setPadding(0, dp(2), 0, 0)
                 setTextColor(if (selected) currentTheme.onAccent else currentTheme.textSecondary)
