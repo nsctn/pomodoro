@@ -45,4 +45,15 @@
     <string name="theme_nordic_dusk">Kuzey Gece Mavisi</string>
     <string name="theme_soft_lavender">Lavanta Sis</string>
     <string name="theme_pure_onyx">AMOLED Saf Siyah</string>
+
+    <string name="action_info">Domatis &amp; Pomodoro Hakkında</string>
+    <string name="info_dialog_title">Domatis Nedir?</string>
+    <string name="info_section_origin">NEDEN DOMATİS?</string>
+    <string name="info_origin_body">İtalyanca \"Pomodoro\" domates demektir; \"Domatis\" ise bu ismin bizdeki samimi karşılığıdır. 1980\'lerin sonunda üniversite öğrencisi Francesco Cirillo, ders çalışırken odaklanmak için domates şeklinde bir mutfak zamanlayıcısı kullanmış ve dünyaca ünlü Pomodoro Tekniği böyle doğmuştur.</string>
+    <string name="info_section_how">NASIL KULLANILIR?</string>
+    <string name="info_step_1">1. Tek bir görev seçin ve 25 dakika kesintisiz odaklanın.</string>
+    <string name="info_step_2">2. Zil çaldığında 5 dakikalık kısa bir mola verin.</string>
+    <string name="info_step_3">3. 4 odak seansı (4 nokta) tamamlandığında 15 dakikalık uzun mola yapın.</string>
+    <string name="info_section_tips">PRATİK HAREKETLER</string>
+    <string name="info_tips_body">Telefonu yüzüstü çevirerek sayacı otomatik başlatabilir, ekranı yukarı çevirince duraklatabilir, sağa/sola yatırarak modlar arasında geçiş yapabilirsiniz.</string>
 </resources>

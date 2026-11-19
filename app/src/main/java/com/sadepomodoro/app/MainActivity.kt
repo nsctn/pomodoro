@@ -35,6 +35,7 @@ import com.sadepomodoro.app.service.TimerService
 import com.sadepomodoro.app.service.TimerState
 import com.sadepomodoro.app.ui.CircularTimerView
 import com.sadepomodoro.app.ui.GifSplashOverlay
+import com.sadepomodoro.app.ui.InfoDialog
 import com.sadepomodoro.app.ui.ThemePickerDialog
 import com.sadepomodoro.app.util.PreferencesManager
 import com.sadepomodoro.app.util.RotationGestureController
@@ -59,6 +60,7 @@ class MainActivity : Activity(), RotationGestureController.Listener {
     private lateinit var hostContainer: FrameLayout
     private lateinit var rootLayout: LinearLayout
     private lateinit var titleView: TextView
+    private lateinit var infoButton: ImageButton
     private lateinit var soundButton: ImageButton
     private lateinit var themeButton: ImageButton
     private lateinit var bodyContainer: LinearLayout
@@ -303,6 +305,17 @@ class MainActivity : Activity(), RotationGestureController.Listener {
             letterSpacing = 0.02f
         }
         topBar.addView(titleView, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+
+        infoButton = createIconButton(
+            R.drawable.ic_info,
+            getString(R.string.action_info)
+        ) {
+            it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            InfoDialog.show(this, activeTheme)
+        }
+        topBar.addView(infoButton, LinearLayout.LayoutParams(dp(42), dp(42)).apply {
+            marginEnd = dp(8)
+        })
 
         soundButton = createIconButton(
             if (prefs.soundEnabled) R.drawable.ic_sound_on else R.drawable.ic_sound_off,
@@ -685,6 +698,9 @@ class MainActivity : Activity(), RotationGestureController.Listener {
 
         rootLayout.setBackgroundColor(theme.background)
         titleView.setTextColor(theme.textPrimary)
+
+        setCircleBackground(infoButton, theme.surface)
+        infoButton.setColorFilter(theme.textSecondary)
 
         setCircleBackground(soundButton, theme.surface)
         soundButton.setColorFilter(theme.textSecondary)

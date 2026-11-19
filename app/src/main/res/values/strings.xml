@@ -45,4 +45,15 @@
     <string name="theme_nordic_dusk">Nordic Dusk</string>
     <string name="theme_soft_lavender">Soft Lavender</string>
     <string name="theme_pure_onyx">Pure Onyx</string>
+
+    <string name="action_info">About Domatis &amp; Pomodoro</string>
+    <string name="info_dialog_title">What is Domatis?</string>
+    <string name="info_section_origin">WHY DOMATIS?</string>
+    <string name="info_origin_body">Pomodoro means tomato in Italian, and \"Domatis\" is a warm local nod to the tomato. In the late 1980s, university student Francesco Cirillo used a tomato-shaped kitchen timer to structure his study sessions—giving birth to the world-famous Pomodoro Technique.</string>
+    <string name="info_section_how">HOW TO USE</string>
+    <string name="info_step_1">1. Pick a single task and focus deeply for 25 minutes.</string>
+    <string name="info_step_2">2. When the chime rings, take a 5-minute short break.</string>
+    <string name="info_step_3">3. After 4 focus sessions (4 dots), reward yourself with a 15-minute long break.</string>
+    <string name="info_section_tips">QUICK GESTURES</string>
+    <string name="info_tips_body">Place your phone face down to auto-start focus, flip it face up to pause, or tilt left/right to switch modes effortlessly.</string>
 </resources>
