@@ -1,4 +1,4 @@
-# Sade Pomodoro (Android)
+# Domatis (Android Pomodoro)
 
 Kullanımı zahmetsiz, arayüzü sade ve modern, **sıfır üçüncü parti kütüphane bağımlılığına** sahip bir Android Pomodoro uygulaması.
 

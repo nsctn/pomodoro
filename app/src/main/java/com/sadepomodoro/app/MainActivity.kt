@@ -24,6 +24,7 @@ import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
+import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -33,6 +34,7 @@ import com.sadepomodoro.app.model.PomodoroMode
 import com.sadepomodoro.app.service.TimerService
 import com.sadepomodoro.app.service.TimerState
 import com.sadepomodoro.app.ui.CircularTimerView
+import com.sadepomodoro.app.ui.GifSplashOverlay
 import com.sadepomodoro.app.ui.ThemePickerDialog
 import com.sadepomodoro.app.util.PreferencesManager
 import com.sadepomodoro.app.util.RotationGestureController
@@ -54,6 +56,7 @@ class MainActivity : Activity(), RotationGestureController.Listener {
     private var startedByFaceDown = false
 
     // UI Bileşenleri
+    private lateinit var hostContainer: FrameLayout
     private lateinit var rootLayout: LinearLayout
     private lateinit var titleView: TextView
     private lateinit var soundButton: ImageButton
@@ -105,6 +108,9 @@ class MainActivity : Activity(), RotationGestureController.Listener {
         buildUi()
         applyOrientationLayout(resources.configuration.orientation)
         applyThemeInstant(activeTheme, PomodoroMode.FOCUS)
+        if (savedInstanceState == null) {
+            GifSplashOverlay.attach(hostContainer)
+        }
 
         val serviceIntent = Intent(this, TimerService::class.java)
         bindService(serviceIntent, serviceConnection, Context.BIND_AUTO_CREATE)
@@ -276,6 +282,19 @@ class MainActivity : Activity(), RotationGestureController.Listener {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
+
+        val logoBadge = ImageView(this).apply {
+            setImageResource(R.drawable.app_logo)
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(0xFFFFFFFF.toInt())
+            }
+            clipToOutline = true
+        }
+        topBar.addView(logoBadge, LinearLayout.LayoutParams(dp(34), dp(34)).apply {
+            marginEnd = dp(10)
+        })
 
         titleView = TextView(this).apply {
             text = getString(R.string.app_name)
@@ -493,7 +512,14 @@ class MainActivity : Activity(), RotationGestureController.Listener {
             1f
         ))
 
-        setContentView(rootLayout)
+        hostContainer = FrameLayout(this).apply {
+            addView(rootLayout, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            ))
+        }
+
+        setContentView(hostContainer)
     }
 
     private fun applyOrientationLayout(orientation: Int) {

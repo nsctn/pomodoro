@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Sade Pomodoro</string>
+    <string name="app_name">Domatis</string>
     <string name="mode_focus">Odak</string>
     <string name="mode_short_break">Kısa Mola</string>
     <string name="mode_long_break">Uzun Mola</string>
