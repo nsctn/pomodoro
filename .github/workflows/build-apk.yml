@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -27,11 +30,10 @@ jobs:
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon
 
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        continue-on-error: true
-        with:
-          name: SadePomodoro-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 5
-          if-no-files-found: error
+      - name: Publish APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk Domatis-v1.0.0-debug.apk
+          gh release upload v1.0.0 Domatis-v1.0.0-debug.apk --clobber || \
+          gh release create v1.0.0 Domatis-v1.0.0-debug.apk --title "Domatis v1.0.0" --notes "Automated Debug APK build"
