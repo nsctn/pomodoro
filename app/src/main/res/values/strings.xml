@@ -13,8 +13,8 @@
     <string name="section_themes">Theme Selection</string>
     <string name="section_presets">Duration Preset</string>
     <string name="section_gestures">Rotation Gestures</string>
-    <string name="gestures_title">Control by Rotating Phone</string>
-    <string name="gestures_desc">Landscape left/right: switch mode · Face down/upside down: start-pause</string>
+    <string name="gestures_title">Smart Gyro &amp; Flip Control</string>
+    <string name="gestures_desc">Face down on table: auto-focus · Wrist tilt left/right: switch mode</string>
     <string name="state_on">On</string>
     <string name="state_off">Off</string>
     <string name="close">Done</string>
@@ -55,5 +55,5 @@
     <string name="info_step_2">2. When the chime rings, take a 5-minute short break.</string>
     <string name="info_step_3">3. After 4 focus sessions (4 dots), reward yourself with a 15-minute long break.</string>
     <string name="info_section_tips">QUICK GESTURES</string>
-    <string name="info_tips_body">Place your phone face down to auto-start focus, flip it face up to pause, or tilt left/right to switch modes effortlessly.</string>
+    <string name="info_tips_body">Place your phone face down on the table to auto-start focus, lift it up to pause, or flick your wrist left/right (while paused) to switch modes without interfering with landscape view.</string>
 </resources>

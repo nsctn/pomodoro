@@ -13,8 +13,8 @@
     <string name="section_themes">Tema Seçimi</string>
     <string name="section_presets">Süre Profili</string>
     <string name="section_gestures">Döndürme Geçişleri</string>
-    <string name="gestures_title">Telefonu Döndürerek Kontrol</string>
-    <string name="gestures_desc">Yatay sağ/sol: mod değiştir · Yüzüstü/ters: başlat-duraklat</string>
+    <string name="gestures_title">Akıllı Jiroskop &amp; Çevirme Kontrolü</string>
+    <string name="gestures_desc">Masaya yüzüstü bırak: odaklan · Bilekle sağa/sola eğ-bırak: mod değiştir</string>
     <string name="state_on">Açık</string>
     <string name="state_off">Kapalı</string>
     <string name="close">Tamam</string>
@@ -55,5 +55,5 @@
     <string name="info_step_2">2. Zil çaldığında 5 dakikalık kısa bir mola verin.</string>
     <string name="info_step_3">3. 4 odak seansı (4 nokta) tamamlandığında 15 dakikalık uzun mola yapın.</string>
     <string name="info_section_tips">PRATİK HAREKETLER</string>
-    <string name="info_tips_body">Telefonu yüzüstü çevirerek sayacı otomatik başlatabilir, ekranı yukarı çevirince duraklatabilir, sağa/sola yatırarak modlar arasında geçiş yapabilirsiniz.</string>
+    <string name="info_tips_body">Telefonu masaya yüzüstü bıraktığınızda odak otomatik başlar, elinize aldığınızda duraklar. Sayaç duruyorken bileğinizi sağa/sola hafifçe eğip düzelterek (yatay ekranla çakışmadan) mod değiştirebilirsiniz.</string>
 </resources>

@@ -150,13 +150,17 @@ class MainActivity : Activity(), RotationGestureController.Listener {
     // --- Döndürme Hareketleri (Yatay & Dikey) ---
 
     override fun onNextModeGesture() {
-        val nextMode = timerService?.cycleMode(1) ?: return
+        val service = timerService ?: return
+        if (service.getCurrentState().isRunning) return
+        val nextMode = service.cycleMode(1)
         rootLayout.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         showGestureFeedback(getString(R.string.gesture_rotated_right, getString(nextMode.titleResId)))
     }
 
     override fun onPreviousModeGesture() {
-        val prevMode = timerService?.cycleMode(-1) ?: return
+        val service = timerService ?: return
+        if (service.getCurrentState().isRunning) return
+        val prevMode = service.cycleMode(-1)
         rootLayout.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         showGestureFeedback(getString(R.string.gesture_rotated_left, getString(prevMode.titleResId)))
     }
