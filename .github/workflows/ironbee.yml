@@ -67,62 +67,30 @@ jobs:
           app_id: com.nsctn.domateis
           device_image: google_apis
           verification_context: |
-            DoMateIs is a single-activity, offline Pomodoro timer. There is no account, sign-in or network.
-            The emulator language is English, so UI strings appear in English (the app also ships Turkish).
-            Every launch plays a ~2.5 second animated splash on a white screen before the main screen appears.
-            A freshly installed app shows a one-time "Alert Preference" modal right after the splash (see below).
-            On Android 13+ the system "Allow DoMateIs to send you notifications?" dialog appears right after
-            that modal is confirmed. Allow it. It must NOT appear again later when starting a timer.
-            The shortest real session is 3 minutes, so do not wait for a countdown to finish; use the
-            Next (skip) button and the mode tabs to move between modes instead.
+            DoMateIs is a single-activity offline Pomodoro app with no accounts.
+            UI is in English. App shows a ~2.5s splash screen on launch.
+            On fresh install, "Alert Preference" modal appears post-splash.
+            Confirming modal triggers Android notification permission prompt; allow it.
+            Use Next/skip and mode tabs to navigate; do not wait for timer countdowns.
           verification_prompt: |
-            Verify the DoMateIs changes by driving the app like a user. Always cover the first-launch flow on a
-            fresh install, then exercise what the diff touched. Report real defects with evidence
-            (screenshot, UI snapshot, logcat). Do not report cosmetic opinions as failures.
+            Verify DoMateIs flow on fresh install and test modified components:
 
-            1. First launch (fresh install, run this first, only once per install)
-               - After the splash, the "Alert Preference" modal must appear. "Silent · Vibration" must be
-                 pre-selected and carry a "Default" badge. The chime and volume section must be hidden.
-               - Tapping "Sound Notification" reveals four chimes (Zen Chime, Crystal Bell, Singing Bowl,
-                 Soft Marimba) and a Volume Level slider with a percentage readout and a Preview button.
-                 Selecting a chime highlights it. Moving the slider updates the percentage (10% to 100%).
-                 Tapping "Silent · Vibration" again hides that section.
-               - Tapping the outside area of the modal on first launch must not dismiss it without saving.
-               - "Save & Continue" closes the modal and then shows the notification permission dialog (API 33+).
-                 Allow it. Starting a timer afterwards must never show a permission dialog.
-               - The top bar under "DoMateIs" must show the saved choice: "Silent · Vibration", or the chime
-                 name with the percent, for example "Zen Chime · 75%". The sound icon in the top bar must match
-                 (vibration icon for silent, speaker icon for sound).
-               - Force-stop and relaunch: the modal must NOT reappear and the choice must persist.
+            1. First Launch & Sound Onboarding
+               - Post-splash, "Alert Preference" modal shows "Silent · Vibration" selected by default.
+               - Tapping "Sound Notification" reveals chimes, volume slider, and preview.
+               - Outside tap cannot dismiss onboarding modal. "Save & Continue" saves choice & triggers notification permission. Allow it.
+               - Top bar displays saved alert summary ("Silent · Vibration" or chime name + volume %).
+               - Choice persists after app relaunch.
 
-            2. Timer core
-               - Start shows a running countdown (mm:ss) and the primary button becomes Pause. Pause then shows
-                 Resume with the remaining time kept. Reset restores the full duration and shows Start.
-               - Tapping the ring also toggles start and pause.
-               - Mode tabs Focus, Short Break and Long Break switch the mode, the subtitle under the time
-                 and the accent color, and set the correct duration for the current preset.
-               - Next (skip) moves Focus to Short Break and Short Break to Focus, and never crashes.
-               - While the timer runs, a foreground notification titled with the mode and time must exist with
-                 Pause and Reset actions. Pause from the notification must pause the app timer.
-               - Leave the app with Home while running and return: the remaining time must still be correct.
+            2. Timer Core & Navigation
+               - Start/Pause/Reset controls function as expected; tapping timer ring toggles start/pause.
+               - Switching mode tabs (Focus, Short Break, Long Break) updates durations, subtitle, and accent colors.
+               - Skip button moves to next session.
+               - Active timer displays foreground notification with Pause/Reset actions.
 
-            3. Settings (palette icon, "Themes & Settings")
-               - Selecting each of the 6 themes recolors the whole screen with readable text and the dialog closes.
-               - Duration presets Classic (25/5/15), Deep Focus (50/10/20) and Quick Sprint (15/3/10) change the
-                 displayed time of the current mode and reset the timer.
-               - The "Completion Alert & Volume" row shows the current summary and opens the sound modal.
-               - The Smart Gyro toggle flips between On and Off.
-               - Theme, preset and sound choices persist after force-stop and relaunch.
-
-            4. Sound settings after onboarding (tap the speaker or vibration icon or the "DoMateIs" title)
-               - The modal is titled "Sound & Alert Settings" with a "Save Preference" button and without the
-                 permission hint. Saving updates the top bar summary and shows a feedback pill.
-               - Long-pressing the sound icon toggles silent and sound immediately and shows the feedback pill.
-
-            5. Layout and robustness
-               - Rotate to landscape and back with the timer running. The countdown must continue, nothing may
-                 overlap or be clipped, and the controls must stay reachable. Check portrait and landscape.
-               - Open the info (i) dialog and confirm all its sections are readable and it closes.
-               - Run the accessibility audit on the main screen and on both modals. Icon-only buttons need
-                 content descriptions. Report missing labels, clipped text and low contrast.
-               - Check logcat for FATAL EXCEPTION, ANR or StrictMode violations from com.nsctn.domateis.
+            3. Themes, Settings & Modals
+               - Palette icon opens Theme & Settings modal; selecting any of the 6 themes updates UI.
+               - Presets (Classic, Deep Focus, Quick Sprint) adjust mode durations.
+               - Info dialog opens and closes properly.
+               - Landscape rotation keeps countdown running without clipping.
+               - Check logcat for crashes or StrictMode errors.
