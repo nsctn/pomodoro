@@ -1,0 +1,128 @@
+name: IronBee Verification
+
+# DoMateIs'in debug APK'sini bir emulatorde IronBee yapay zeka QA ajaniyla surerek dogrular.
+# Gerekli secret: IRONBEE_API_KEY (console.ironbee.ai > Settings > Account).
+# Android dogrulamasi yalnizca "platform" modunda calisir; Anthropic anahtari gerekmez.
+# Ozel (private) repoda IronBee GitHub App'in bu repoya kurulu olmasi gerekir
+# (https://github.com/apps/ironbee-ai). Kurmak istemezseniz asagidaki
+# `ironbee_bind_repository: false` satirinin yorumunu kaldirin.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'gradle.properties'
+      - 'gradle/**'
+      - '.github/workflows/ironbee.yml'
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'app/**'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'gradle.properties'
+      - 'gradle/**'
+      - '.github/workflows/ironbee.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: ironbee-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle 8.13
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - uses: ironbee-ai/ironbee-action@v1
+        with:
+          ironbee_api_key: ${{ secrets.IRONBEE_API_KEY }}
+          verification_type: android
+          # Android calistirmasinda duzeltme turu yoktur; sadece rapor edilir.
+          verification_apply_fix: false
+          # ironbee_bind_repository: false
+          app_build_command: gradle assembleDebug --no-daemon
+          app_path: app/build/outputs/apk/debug/app-debug.apk
+          app_id: com.nsctn.domateis
+          device_image: google_apis
+          verification_context: |
+            DoMateIs is a single-activity, offline Pomodoro timer. There is no account, sign-in or network.
+            The emulator language is English, so UI strings appear in English (the app also ships Turkish).
+            Every launch plays a ~2.5 second animated splash on a white screen before the main screen appears.
+            A freshly installed app shows a one-time "Alert Preference" modal right after the splash (see below).
+            On Android 13+ the system "Allow DoMateIs to send you notifications?" dialog appears right after
+            that modal is confirmed. Allow it. It must NOT appear again later when starting a timer.
+            The shortest real session is 3 minutes, so do not wait for a countdown to finish; use the
+            Next (skip) button and the mode tabs to move between modes instead.
+          verification_prompt: |
+            Verify the DoMateIs changes by driving the app like a user. Always cover the first-launch flow on a
+            fresh install, then exercise what the diff touched. Report real defects with evidence
+            (screenshot, UI snapshot, logcat). Do not report cosmetic opinions as failures.
+
+            1. First launch (fresh install, run this first, only once per install)
+               - After the splash, the "Alert Preference" modal must appear. "Silent · Vibration" must be
+                 pre-selected and carry a "Default" badge. The chime and volume section must be hidden.
+               - Tapping "Sound Notification" reveals four chimes (Zen Chime, Crystal Bell, Singing Bowl,
+                 Soft Marimba) and a Volume Level slider with a percentage readout and a Preview button.
+                 Selecting a chime highlights it. Moving the slider updates the percentage (10% to 100%).
+                 Tapping "Silent · Vibration" again hides that section.
+               - Tapping the outside area of the modal on first launch must not dismiss it without saving.
+               - "Save & Continue" closes the modal and then shows the notification permission dialog (API 33+).
+                 Allow it. Starting a timer afterwards must never show a permission dialog.
+               - The top bar under "DoMateIs" must show the saved choice: "Silent · Vibration", or the chime
+                 name with the percent, for example "Zen Chime · 75%". The sound icon in the top bar must match
+                 (vibration icon for silent, speaker icon for sound).
+               - Force-stop and relaunch: the modal must NOT reappear and the choice must persist.
+
+            2. Timer core
+               - Start shows a running countdown (mm:ss) and the primary button becomes Pause. Pause then shows
+                 Resume with the remaining time kept. Reset restores the full duration and shows Start.
+               - Tapping the ring also toggles start and pause.
+               - Mode tabs Focus, Short Break and Long Break switch the mode, the subtitle under the time
+                 and the accent color, and set the correct duration for the current preset.
+               - Next (skip) moves Focus to Short Break and Short Break to Focus, and never crashes.
+               - While the timer runs, a foreground notification titled with the mode and time must exist with
+                 Pause and Reset actions. Pause from the notification must pause the app timer.
+               - Leave the app with Home while running and return: the remaining time must still be correct.
+
+            3. Settings (palette icon, "Themes & Settings")
+               - Selecting each of the 6 themes recolors the whole screen with readable text and the dialog closes.
+               - Duration presets Classic (25/5/15), Deep Focus (50/10/20) and Quick Sprint (15/3/10) change the
+                 displayed time of the current mode and reset the timer.
+               - The "Completion Alert & Volume" row shows the current summary and opens the sound modal.
+               - The Smart Gyro toggle flips between On and Off.
+               - Theme, preset and sound choices persist after force-stop and relaunch.
+
+            4. Sound settings after onboarding (tap the speaker or vibration icon or the "DoMateIs" title)
+               - The modal is titled "Sound & Alert Settings" with a "Save Preference" button and without the
+                 permission hint. Saving updates the top bar summary and shows a feedback pill.
+               - Long-pressing the sound icon toggles silent and sound immediately and shows the feedback pill.
+
+            5. Layout and robustness
+               - Rotate to landscape and back with the timer running. The countdown must continue, nothing may
+                 overlap or be clipped, and the controls must stay reachable. Check portrait and landscape.
+               - Open the info (i) dialog and confirm all its sections are readable and it closes.
+               - Run the accessibility audit on the main screen and on both modals. Icon-only buttons need
+                 content descriptions. Report missing labels, clipped text and low contrast.
+               - Check logcat for FATAL EXCEPTION, ANR or StrictMode violations from com.nsctn.domateis.

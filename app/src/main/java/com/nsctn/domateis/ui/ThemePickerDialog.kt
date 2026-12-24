@@ -1,4 +1,4 @@
-package com.sadepomodoro.app.ui
+package com.nsctn.domateis.ui
 
 import android.app.Dialog
 import android.content.Context
@@ -13,12 +13,12 @@ import android.widget.GridLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import com.sadepomodoro.app.R
-import com.sadepomodoro.app.model.AppTheme
-import com.sadepomodoro.app.model.DurationPreset
+import com.nsctn.domateis.R
+import com.nsctn.domateis.model.AppTheme
+import com.nsctn.domateis.model.DurationPreset
 
 /**
- * Tek dokunuşla tema, süre profili ve döndürme geçişlerini ayarlamayı sağlayan sade pencere.
+ * Tek dokunuşla tema, süre profili, bitiş sesi ve döndürme geçişlerini ayarlamayı sağlayan sade pencere.
  */
 object ThemePickerDialog {
 
@@ -26,9 +26,11 @@ object ThemePickerDialog {
         context: Context,
         currentTheme: AppTheme,
         currentPreset: DurationPreset,
+        soundSummaryText: String,
         rotationGesturesEnabled: Boolean,
         onThemeSelected: (AppTheme) -> Unit,
         onPresetSelected: (DurationPreset) -> Unit,
+        onOpenSoundSettings: () -> Unit,
         onRotationGesturesToggled: (Boolean) -> Unit
     ) {
         val dialog = Dialog(context)
@@ -163,6 +165,55 @@ object ThemePickerDialog {
             LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply {
             topMargin = dp(6)
+        })
+
+        // Bitiş Sesi ve Seviyesi Bölümü
+        root.addView(sectionLabel(context, context.getString(R.string.section_sound), currentTheme, dp(14)))
+
+        val soundRowCard = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            background = GradientDrawable().apply {
+                setColor(currentTheme.background)
+                cornerRadius = 16f * d
+                setStroke(dp(1), currentTheme.surfaceElevated)
+            }
+            setOnClickListener {
+                dialog.dismiss()
+                onOpenSoundSettings()
+            }
+        }
+
+        val soundInfoCol = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        soundInfoCol.addView(TextView(context).apply {
+            text = context.getString(R.string.sound_modal_edit_title)
+            textSize = 13.5f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            setTextColor(currentTheme.textPrimary)
+        })
+        soundInfoCol.addView(TextView(context).apply {
+            text = soundSummaryText
+            textSize = 12f
+            setPadding(0, dp(3), 0, 0)
+            setTextColor(currentTheme.focusAccent)
+        })
+        soundRowCard.addView(soundInfoCol, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+
+        soundRowCard.addView(TextView(context).apply {
+            text = "›"
+            textSize = 20f
+            setTextColor(currentTheme.textSecondary)
+            setPadding(dp(8), 0, dp(2), 0)
+        })
+
+        root.addView(soundRowCard, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply {
+            topMargin = dp(4)
         })
 
         // Döndürme geçişleri bölümü

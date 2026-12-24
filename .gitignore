@@ -17,4 +17,16 @@ app/build/
 *.hprof
 .idea/
 *.apk
+*.aab
+*.jks
+*.keystore
+keystore.properties
+.scratch/
+.kotlin/
 
+# IronBee runtime artifacts
+.ironbee/sessions/
+.ironbee/config.local.json
+.ironbee/codex-threads.json
+.ironbee/vcs-cache.json
+.claude/settings.local.json

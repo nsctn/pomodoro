@@ -1,4 +1,4 @@
-package com.sadepomodoro.app.ui
+package com.nsctn.domateis.ui
 
 import android.content.Context
 import android.graphics.Canvas
@@ -8,6 +8,7 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.View
+import com.nsctn.domateis.R
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.min
@@ -86,7 +87,7 @@ class CircularTimerView @JvmOverloads constructor(
             }
         }
 
-    var subtitleText: String = context.getString(com.sadepomodoro.app.R.string.mode_focus).uppercase()
+    var subtitleText: String = context.getString(R.string.mode_focus).uppercase()
         set(value) {
             if (field != value) {
                 field = value

@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build DoMateIs Android App
 
 on:
   push:
@@ -27,13 +27,23 @@ jobs:
         with:
           gradle-version: '8.13'
 
-      - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon
+      - name: Build Debug APK & Release AAB
+        run: gradle assembleDebug bundleRelease --no-daemon
 
-      - name: Publish APK to GitHub Releases
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: DoMateIs-build-outputs
+          retention-days: 3
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/bundle/release/app-release.aab
+
+      - name: Publish Debug APK to GitHub Releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk Domatis-v1.0.0-debug.apk
-          gh release upload v1.0.0 Domatis-v1.0.0-debug.apk --clobber || \
-          gh release create v1.0.0 Domatis-v1.0.0-debug.apk --title "Domatis v1.0.0" --notes "Automated Debug APK build"
+          cp app/build/outputs/apk/debug/app-debug.apk DoMateIs-v1.0.0-debug.apk
+          gh release upload v1.0.0 DoMateIs-v1.0.0-debug.apk --clobber || \
+          gh release create v1.0.0 DoMateIs-v1.0.0-debug.apk --title "DoMateIs v1.0.0" --notes "Automated Debug APK build"

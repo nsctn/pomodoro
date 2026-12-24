@@ -1,7 +1,7 @@
-package com.sadepomodoro.app.model
+package com.nsctn.domateis.model
 
 import android.graphics.Color
-import com.sadepomodoro.app.R
+import com.nsctn.domateis.R
 
 data class AppTheme(
     val id: String,

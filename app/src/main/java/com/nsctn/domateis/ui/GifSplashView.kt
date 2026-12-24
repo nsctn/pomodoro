@@ -1,4 +1,4 @@
-package com.sadepomodoro.app.ui
+package com.nsctn.domateis.ui
 
 import android.content.Context
 import android.graphics.Canvas
@@ -13,7 +13,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
-import com.sadepomodoro.app.R
+import com.nsctn.domateis.R
 import kotlin.math.min
 
 /**
@@ -22,7 +22,11 @@ import kotlin.math.min
  */
 object GifSplashOverlay {
 
-    fun attach(parent: FrameLayout, durationMs: Long = 2200L) {
+    fun attach(
+        parent: FrameLayout,
+        durationMs: Long = 2200L,
+        onFinished: (() -> Unit)? = null
+    ) {
         val context = parent.context
         val splashContainer = FrameLayout(context).apply {
             setBackgroundColor(Color.WHITE)
@@ -71,6 +75,7 @@ object GifSplashOverlay {
                 .withEndAction {
                     animatableRef?.stop()
                     parent.removeView(splashContainer)
+                    onFinished?.invoke()
                 }
                 .start()
         }, durationMs)

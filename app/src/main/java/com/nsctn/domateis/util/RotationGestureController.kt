@@ -1,4 +1,4 @@
-package com.sadepomodoro.app.util
+package com.nsctn.domateis.util
 
 import android.content.Context
 import android.hardware.Sensor

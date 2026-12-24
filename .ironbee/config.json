@@ -1,0 +1,29 @@
+{
+  "verification": {
+    "enable": true,
+    "auto": false,
+    "strict": false,
+    "fix": true
+  },
+  "browser": {
+    "enable": false
+  },
+  "node": {
+    "enable": false
+  },
+  "python": {
+    "enable": false
+  },
+  "backend": {
+    "enable": false
+  },
+  "android": {
+    "enable": true
+  },
+  "ios": {
+    "enable": false
+  },
+  "terminal": {
+    "enable": false
+  }
+}

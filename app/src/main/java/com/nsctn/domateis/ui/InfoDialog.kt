@@ -1,4 +1,4 @@
-package com.sadepomodoro.app.ui
+package com.nsctn.domateis.ui
 
 import android.app.Dialog
 import android.content.Context
@@ -12,12 +12,12 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import com.sadepomodoro.app.R
-import com.sadepomodoro.app.model.AppTheme
+import com.nsctn.domateis.R
+import com.nsctn.domateis.model.AppTheme
 
 /**
- * Domatis isminin kökenini, Pomodoro tekniğinin kısa tarihçesini ve
- * nasıl kullanılacağını sade ve okunaklı biçimde gösteren bilgi penceresi.
+ * DoMateIs isminin kökenini, Pomodoro tekniğinin kısa tarihçesini,
+ * nasıl kullanılacağını ve gizlilik ilkelerini gösteren bilgi penceresi.
  */
 object InfoDialog {
 
@@ -67,7 +67,7 @@ object InfoDialog {
         })
         root.addView(headerRow)
 
-        // 1. Neden Domatis & Tarihçe
+        // 1. Neden DoMateIs & Tarihçe
         root.addView(sectionLabel(context, context.getString(R.string.info_section_origin), theme, dp(4)))
         root.addView(cardBox(context, theme, d, dp(14), dp(12)).apply {
             addView(bodyText(context, context.getString(R.string.info_origin_body), theme.textPrimary))
@@ -87,6 +87,12 @@ object InfoDialog {
         root.addView(sectionLabel(context, context.getString(R.string.info_section_tips), theme, dp(14)))
         root.addView(cardBox(context, theme, d, dp(14), dp(12)).apply {
             addView(bodyText(context, context.getString(R.string.info_tips_body), theme.textSecondary))
+        })
+
+        // 4. Gizlilik & Çevrimdışı Çalışma
+        root.addView(sectionLabel(context, context.getString(R.string.info_section_privacy), theme, dp(14)))
+        root.addView(cardBox(context, theme, d, dp(14), dp(12)).apply {
+            addView(bodyText(context, context.getString(R.string.info_privacy_body), theme.textSecondary))
         })
 
         // Kapat butonu

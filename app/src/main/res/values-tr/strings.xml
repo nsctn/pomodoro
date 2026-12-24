@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Domatis</string>
+    <string name="app_name">DoMateIs</string>
     <string name="mode_focus">Odak</string>
     <string name="mode_short_break">Kısa Mola</string>
     <string name="mode_long_break">Uzun Mola</string>
@@ -12,6 +12,7 @@
     <string name="theme_title">Tema ve Ayarlar</string>
     <string name="section_themes">Tema Seçimi</string>
     <string name="section_presets">Süre Profili</string>
+    <string name="section_sound">Bitiş Sesi ve Seviyesi</string>
     <string name="section_gestures">Döndürme Geçişleri</string>
     <string name="gestures_title">Akıllı Jiroskop &amp; Çevirme Kontrolü</string>
     <string name="gestures_desc">Masaya yüzüstü bırak: odaklan · Bilekle sağa/sola eğ-bırak: mod değiştir</string>
@@ -23,7 +24,7 @@
     <string name="notif_done_title">Süre tamamlandı</string>
     <string name="notif_done_focus">Odaklanma seansı bitti. Kısa bir mola zamanı.</string>
     <string name="notif_done_break">Mola bitti. Yeni odaklanma seansına hazırsın.</string>
-    <string name="action_sound_toggle">Ses aç/kapat</string>
+    <string name="action_sound_toggle">Bildirim sesi ayarları</string>
     <string name="action_theme_settings">Tema ve ayarlar</string>
     <string name="gesture_rotated_right">Sağa döndürüldü · %1$s</string>
     <string name="gesture_rotated_left">Sola döndürüldü · %1$s</string>
@@ -46,14 +47,41 @@
     <string name="theme_soft_lavender">Lavanta Sis</string>
     <string name="theme_pure_onyx">AMOLED Saf Siyah</string>
 
-    <string name="action_info">Domatis &amp; Pomodoro Hakkında</string>
-    <string name="info_dialog_title">Domatis Nedir?</string>
-    <string name="info_section_origin">NEDEN DOMATİS?</string>
-    <string name="info_origin_body">İtalyanca \"Pomodoro\" domates demektir; \"Domatis\" ise bu ismin bizdeki samimi karşılığıdır. 1980\'lerin sonunda üniversite öğrencisi Francesco Cirillo, ders çalışırken odaklanmak için domates şeklinde bir mutfak zamanlayıcısı kullanmış ve dünyaca ünlü Pomodoro Tekniği böyle doğmuştur.</string>
+    <string name="chime_zen">Zen Çanı</string>
+    <string name="chime_crystal">Kristal Zil</string>
+    <string name="chime_bowl">Tibet Kasesi</string>
+    <string name="chime_marimba">Ahşap Marimba</string>
+
+    <string name="sound_summary_silent">Sessiz · Titreşim</string>
+    <string name="sound_summary_audible">%1$s · %%%2$d</string>
+    <string name="feedback_sound_silent">Sessiz mod · Yalnızca titreşim</string>
+    <string name="feedback_sound_audible">Ses açık · %1$s (%%%2$d)</string>
+
+    <string name="onboarding_title">Bildirim Tercihiniz</string>
+    <string name="sound_modal_edit_title">Ses ve Uyarı Ayarları</string>
+    <string name="onboarding_subtitle">Odak veya mola süresi bittiğinde sizi nasıl uyarmamızı istersiniz? Varsayılan olarak sessiz titreşim seçilidir.</string>
+    <string name="alert_option_silent_title">Sessiz · Titreşim</string>
+    <string name="alert_option_silent_badge">Varsayılan</string>
+    <string name="alert_option_silent_desc">Ortamı bölmeden yalnızca nazik titreşimle haber verir.</string>
+    <string name="alert_option_sound_title">Sesli Bildirim</string>
+    <string name="alert_option_sound_desc">Süre bittiğinde seçtiğiniz zil sesi ve ses seviyesinde çalar.</string>
+    <string name="sound_optional_header">ZİL SESİ VE SEVİYESİ (OPSİYONEL)</string>
+    <string name="sound_volume_label">Ses Seviyesi</string>
+    <string name="sound_preview_action">Dinle</string>
+    <string name="onboarding_perm_hint">Devam ettiğinizde, odak sonunda kesinti yaşamamanız için bildirim izni baştan istenecektir.</string>
+    <string name="onboarding_confirm">Tercihi Kaydet ve Başla</string>
+    <string name="sound_save_action">Tercihi Kaydet</string>
+
+    <string name="action_info">DoMateIs &amp; Pomodoro Hakkında</string>
+    <string name="info_dialog_title">DoMateIs Nedir?</string>
+    <string name="info_section_origin">NEDEN DOMATEIS?</string>
+    <string name="info_origin_body">İtalyanca \"Pomodoro\" domates demektir; \"DoMateIs\" ise hem \"domates\" kelimesine sıcak bir gönderme yapar hem de üretkenlik arkadaşı (\"Do, Mate!\") anlamını taşır. 1980\'lerin sonunda üniversite öğrencisi Francesco Cirillo, ders çalışırken odaklanmak için domates şeklinde bir mutfak zamanlayıcısı kullanmış ve dünyaca ünlü Pomodoro Tekniği böyle doğmuştur.</string>
     <string name="info_section_how">NASIL KULLANILIR?</string>
     <string name="info_step_1">1. Tek bir görev seçin ve 25 dakika kesintisiz odaklanın.</string>
     <string name="info_step_2">2. Zil çaldığında 5 dakikalık kısa bir mola verin.</string>
     <string name="info_step_3">3. 4 odak seansı (4 nokta) tamamlandığında 15 dakikalık uzun mola yapın.</string>
     <string name="info_section_tips">PRATİK HAREKETLER</string>
     <string name="info_tips_body">Telefonu masaya yüzüstü bıraktığınızda odak otomatik başlar, elinize aldığınızda duraklar. Sayaç duruyorken bileğinizi sağa/sola hafifçe eğip düzelterek (yatay ekranla çakışmadan) mod değiştirebilirsiniz.</string>
+    <string name="info_section_privacy">GİZLİLİK VE ÇEVRİMDIŞI</string>
+    <string name="info_privacy_body">DoMateIs %100 çevrimdışı çalışır; reklam, izleyici (tracker) veya üçüncü parti kütüphane içermez ve hiçbir kişisel veri toplamaz. Tüm tercihleriniz yalnızca cihazınızda saklanır.</string>
 </resources>

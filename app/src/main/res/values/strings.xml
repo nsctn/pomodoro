@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Domatis</string>
+    <string name="app_name">DoMateIs</string>
     <string name="mode_focus">Focus</string>
     <string name="mode_short_break">Short Break</string>
     <string name="mode_long_break">Long Break</string>
@@ -12,6 +12,7 @@
     <string name="theme_title">Themes &amp; Settings</string>
     <string name="section_themes">Theme Selection</string>
     <string name="section_presets">Duration Preset</string>
+    <string name="section_sound">Completion Alert &amp; Volume</string>
     <string name="section_gestures">Rotation Gestures</string>
     <string name="gestures_title">Smart Gyro &amp; Flip Control</string>
     <string name="gestures_desc">Face down on table: auto-focus · Wrist tilt left/right: switch mode</string>
@@ -23,7 +24,7 @@
     <string name="notif_done_title">Time is up!</string>
     <string name="notif_done_focus">Focus session completed. Time for a break.</string>
     <string name="notif_done_break">Break completed. Ready for the next focus session.</string>
-    <string name="action_sound_toggle">Toggle sound</string>
+    <string name="action_sound_toggle">Alert sound settings</string>
     <string name="action_theme_settings">Themes and settings</string>
     <string name="gesture_rotated_right">Rotated right · %1$s</string>
     <string name="gesture_rotated_left">Rotated left · %1$s</string>
@@ -46,14 +47,41 @@
     <string name="theme_soft_lavender">Soft Lavender</string>
     <string name="theme_pure_onyx">Pure Onyx</string>
 
-    <string name="action_info">About Domatis &amp; Pomodoro</string>
-    <string name="info_dialog_title">What is Domatis?</string>
-    <string name="info_section_origin">WHY DOMATIS?</string>
-    <string name="info_origin_body">Pomodoro means tomato in Italian, and \"Domatis\" is a warm local nod to the tomato. In the late 1980s, university student Francesco Cirillo used a tomato-shaped kitchen timer to structure his study sessions—giving birth to the world-famous Pomodoro Technique.</string>
+    <string name="chime_zen">Zen Chime</string>
+    <string name="chime_crystal">Crystal Bell</string>
+    <string name="chime_bowl">Singing Bowl</string>
+    <string name="chime_marimba">Soft Marimba</string>
+
+    <string name="sound_summary_silent">Silent · Vibration</string>
+    <string name="sound_summary_audible">%1$s · %2$d%%</string>
+    <string name="feedback_sound_silent">Silent mode · Vibration only</string>
+    <string name="feedback_sound_audible">Sound on · %1$s (%2$d%%)</string>
+
+    <string name="onboarding_title">Alert Preference</string>
+    <string name="sound_modal_edit_title">Sound &amp; Alert Settings</string>
+    <string name="onboarding_subtitle">Choose how DoMateIs should notify you when a session finishes. Silent vibration is selected by default.</string>
+    <string name="alert_option_silent_title">Silent · Vibration</string>
+    <string name="alert_option_silent_badge">Default</string>
+    <string name="alert_option_silent_desc">Gentle haptic vibration only—keeps quiet spaces undisturbed.</string>
+    <string name="alert_option_sound_title">Sound Notification</string>
+    <string name="alert_option_sound_desc">Plays your chosen chime and volume when time is up.</string>
+    <string name="sound_optional_header">CHIME &amp; VOLUME (OPTIONAL)</string>
+    <string name="sound_volume_label">Volume Level</string>
+    <string name="sound_preview_action">Preview</string>
+    <string name="onboarding_perm_hint">Notification permission will be requested upfront so your focus session is never interrupted at the end.</string>
+    <string name="onboarding_confirm">Save &amp; Continue</string>
+    <string name="sound_save_action">Save Preference</string>
+
+    <string name="action_info">About DoMateIs &amp; Pomodoro</string>
+    <string name="info_dialog_title">What is DoMateIs?</string>
+    <string name="info_section_origin">WHY DOMATEIS?</string>
+    <string name="info_origin_body">Pomodoro means tomato in Italian, and \"DoMateIs\" blends a warm nod to \"domates\" (tomato) with getting things done (\"Do, Mate!\"). In the late 1980s, university student Francesco Cirillo used a tomato-shaped kitchen timer to structure his study sessions—giving birth to the world-famous Pomodoro Technique.</string>
     <string name="info_section_how">HOW TO USE</string>
     <string name="info_step_1">1. Pick a single task and focus deeply for 25 minutes.</string>
     <string name="info_step_2">2. When the chime rings, take a 5-minute short break.</string>
     <string name="info_step_3">3. After 4 focus sessions (4 dots), reward yourself with a 15-minute long break.</string>
     <string name="info_section_tips">QUICK GESTURES</string>
     <string name="info_tips_body">Place your phone face down on the table to auto-start focus, lift it up to pause, or flick your wrist left/right (while paused) to switch modes without interfering with landscape view.</string>
+    <string name="info_section_privacy">PRIVACY &amp; OFFLINE</string>
+    <string name="info_privacy_body">DoMateIs works 100% offline with zero third-party SDKs, zero ads, and zero personal data collection. Your theme and timer preferences stay strictly on your device.</string>
 </resources>

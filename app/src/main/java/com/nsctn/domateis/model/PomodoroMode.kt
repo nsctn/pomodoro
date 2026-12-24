@@ -1,6 +1,6 @@
-package com.sadepomodoro.app.model
+package com.nsctn.domateis.model
 
-import com.sadepomodoro.app.R
+import com.nsctn.domateis.R
 
 enum class PomodoroMode(val key: String, val titleResId: Int) {
     FOCUS("focus", R.string.mode_focus),

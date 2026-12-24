@@ -1,4 +1,4 @@
-package com.sadepomodoro.app.service
+package com.nsctn.domateis.service
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -14,12 +14,12 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.SystemClock
-import com.sadepomodoro.app.MainActivity
-import com.sadepomodoro.app.R
-import com.sadepomodoro.app.model.DurationPreset
-import com.sadepomodoro.app.model.PomodoroMode
-import com.sadepomodoro.app.util.ChimePlayer
-import com.sadepomodoro.app.util.PreferencesManager
+import com.nsctn.domateis.MainActivity
+import com.nsctn.domateis.R
+import com.nsctn.domateis.model.DurationPreset
+import com.nsctn.domateis.model.PomodoroMode
+import com.nsctn.domateis.util.ChimePlayer
+import com.nsctn.domateis.util.PreferencesManager
 import java.util.Locale
 
 data class TimerState(
@@ -152,7 +152,12 @@ class TimerService : Service() {
         isRunning = true
         endTimeElapsedMs = SystemClock.elapsedRealtime() + remainingMs
         lastNotifiedSecond = -1L
-        startService(Intent(this, TimerService::class.java))
+        val serviceIntent = Intent(this, TimerService::class.java)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            startForegroundService(serviceIntent)
+        } else {
+            startService(serviceIntent)
+        }
         startForegroundSafely()
         handler.removeCallbacks(tickRunnable)
         handler.post(tickRunnable)
@@ -166,6 +171,9 @@ class TimerService : Service() {
         handler.removeCallbacks(tickRunnable)
         stopForegroundSafely()
         notifyListener()
+        if (!isBound) {
+            stopSelf()
+        }
     }
 
     fun resetTimer() {
@@ -175,6 +183,9 @@ class TimerService : Service() {
         remainingMs = totalMs
         stopForegroundSafely()
         notifyListener()
+        if (!isBound) {
+            stopSelf()
+        }
     }
 
     fun selectMode(newMode: PomodoroMode) {
@@ -186,6 +197,9 @@ class TimerService : Service() {
         remainingMs = totalMs
         stopForegroundSafely()
         notifyListener()
+        if (!isBound) {
+            stopSelf()
+        }
     }
 
     fun skipToNext() {
@@ -194,6 +208,9 @@ class TimerService : Service() {
         advanceMode(countAsCompleted = false)
         stopForegroundSafely()
         notifyListener()
+        if (!isBound) {
+            stopSelf()
+        }
     }
 
     fun cycleMode(step: Int): PomodoroMode {
@@ -213,6 +230,9 @@ class TimerService : Service() {
         remainingMs = totalMs
         stopForegroundSafely()
         notifyListener()
+        if (!isBound) {
+            stopSelf()
+        }
     }
 
     private fun onTimerFinished() {
@@ -220,7 +240,12 @@ class TimerService : Service() {
         handler.removeCallbacks(tickRunnable)
         val finishedMode = mode
 
-        ChimePlayer.playCompletionChime(this, prefs.soundEnabled)
+        ChimePlayer.playCompletionChime(
+            context = this,
+            soundEnabled = prefs.soundEnabled,
+            sound = prefs.selectedChime,
+            volumePercent = prefs.soundVolume
+        )
         advanceMode(countAsCompleted = true)
         stopForegroundSafely()
         showCompletionNotification(finishedMode)
@@ -310,6 +335,13 @@ class TimerService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val resetIntent = PendingIntent.getService(
+            this,
+            3,
+            Intent(this, TimerService::class.java).apply { action = ACTION_RESET },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
         val state = getCurrentState()
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder(this, CHANNEL_ID)
@@ -319,7 +351,7 @@ class TimerService : Service() {
         }
 
         return builder
-            .setSmallIcon(R.drawable.ic_play)
+            .setSmallIcon(R.drawable.ic_stat_timer)
             .setContentTitle("${getString(state.mode.titleResId)} · ${state.formattedTime}")
             .setContentText(getString(R.string.app_name))
             .setContentIntent(openIntent)
@@ -330,6 +362,13 @@ class TimerService : Service() {
                     null,
                     getString(R.string.action_pause),
                     pauseIntent
+                ).build()
+            )
+            .addAction(
+                Notification.Action.Builder(
+                    null,
+                    getString(R.string.action_reset),
+                    resetIntent
                 ).build()
             )
             .build()
@@ -355,7 +394,7 @@ class TimerService : Service() {
                 Notification.Builder(this)
             }
             val notif = builder
-                .setSmallIcon(R.drawable.ic_play)
+                .setSmallIcon(R.drawable.ic_stat_timer)
                 .setContentTitle(getString(R.string.notif_done_title))
                 .setContentText(body)
                 .setContentIntent(openIntent)
@@ -369,7 +408,7 @@ class TimerService : Service() {
         private const val CHANNEL_ID = "pomodoro_timer_channel"
         private const val NOTIF_ID_ONGOING = 1001
         private const val NOTIF_ID_DONE = 1002
-        const val ACTION_TOGGLE = "com.sadepomodoro.app.ACTION_TOGGLE"
-        const val ACTION_RESET = "com.sadepomodoro.app.ACTION_RESET"
+        const val ACTION_TOGGLE = "com.nsctn.domateis.ACTION_TOGGLE"
+        const val ACTION_RESET = "com.nsctn.domateis.ACTION_RESET"
     }
 }
