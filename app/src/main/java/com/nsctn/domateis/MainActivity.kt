@@ -438,7 +438,7 @@ class MainActivity : Activity(), RotationGestureController.Listener {
             scaleType = ImageView.ScaleType.CENTER_CROP
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setColor(0xFFFFFFFF.toInt())
+                setColor(0xFF0F1117.toInt())
             }
             clipToOutline = true
         }

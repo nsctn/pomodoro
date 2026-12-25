@@ -41,7 +41,7 @@ object InfoDialog {
             scaleType = ImageView.ScaleType.CENTER_CROP
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setColor(Color.WHITE)
+                setColor(0xFF0F1117.toInt())
             }
             clipToOutline = true
         }
