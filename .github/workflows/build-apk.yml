@@ -44,6 +44,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk DoMateIs-v1.0.0-debug.apk
-          gh release upload v1.0.0 DoMateIs-v1.0.0-debug.apk --clobber || \
-          gh release create v1.0.0 DoMateIs-v1.0.0-debug.apk --title "DoMateIs v1.0.0" --notes "Automated Debug APK build"
+          VERSION=$(grep -E 'versionName\s*=' app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')
+          TAG="v${VERSION}"
+          APK_NAME="DoMateIs-${TAG}-debug.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "${APK_NAME}"
+          gh release upload "${TAG}" "${APK_NAME}" --clobber || \
+          gh release create "${TAG}" "${APK_NAME}" --title "DoMateIs ${TAG}" --notes "Automated Debug APK build for ${TAG}"
