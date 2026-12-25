@@ -60,6 +60,7 @@ class ClockStyleOverlay private constructor(
     private var selectedSpec: ClockFaceSpec = initialSpec
     private var dismissing = false
     private var backCallback: Any? = null
+    private var previousBlurTargetA11y: Int = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
 
     private val overlayRoot: FrameLayout
     private val previewClock: CircularTimerView
@@ -410,6 +411,8 @@ class ClockStyleOverlay private constructor(
     }
 
     private fun applyBackgroundBlur() {
+        previousBlurTargetA11y = blurTarget.importantForAccessibility
+        blurTarget.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             blurTarget.setRenderEffect(
                 RenderEffect.createBlurEffect(20f, 20f, Shader.TileMode.CLAMP)
@@ -418,6 +421,7 @@ class ClockStyleOverlay private constructor(
     }
 
     private fun clearBackgroundBlur() {
+        blurTarget.importantForAccessibility = previousBlurTargetA11y
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             blurTarget.setRenderEffect(null)
         }

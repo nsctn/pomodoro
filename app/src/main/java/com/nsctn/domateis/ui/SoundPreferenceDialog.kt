@@ -230,7 +230,7 @@ object SoundPreferenceDialog {
             background = UiEffects.circleRipple(Color.TRANSPARENT, ripple)
             UiEffects.attachPressScale(this, 0.90f)
         }
-        customSoundRow.addView(customClearBtn, LinearLayout.LayoutParams(dp(40), dp(40)))
+        customSoundRow.addView(customClearBtn, LinearLayout.LayoutParams(dp(48), dp(48)))
 
         fun playCurrentSelectionPreview() {
             val uri = selectedCustomUri
@@ -381,10 +381,11 @@ object SoundPreferenceDialog {
             text = context.getString(R.string.sound_preview_action)
             textSize = 12f
             gravity = Gravity.CENTER
-            minHeight = dp(38)
+            minWidth = dp(48)
+            minHeight = dp(48)
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setTextColor(theme.textPrimary)
-            setPadding(dp(14), dp(6), dp(14), dp(6))
+            setPadding(dp(16), dp(10), dp(16), dp(10))
             background = UiEffects.roundedRipple(
                 fillColor = theme.surfaceElevated,
                 cornerRadiusPx = 999f * d,

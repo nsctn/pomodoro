@@ -260,6 +260,7 @@ class TimerService : Service() {
     }
 
     fun updatePreset(newPreset: DurationPreset) {
+        if (preset == newPreset) return
         preset = newPreset
         prefs.durationPreset = newPreset
         isRunning = false

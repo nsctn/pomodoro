@@ -186,6 +186,7 @@ object ThemePickerDialog {
                     )
                     UiEffects.attachPressScale(this, 0.97f)
                     setOnClickListener {
+                        if (faceOption.id == activeClockFace.id) return@setOnClickListener
                         it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                         activeClockFace = faceOption
                         onClockFaceSelected(faceOption)
@@ -258,6 +259,7 @@ object ThemePickerDialog {
                     )
                     UiEffects.attachPressScale(this, 0.96f)
                     setOnClickListener {
+                        if (preset.id == activePreset.id) return@setOnClickListener
                         it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                         activePreset = preset
                         onPresetSelected(preset)
