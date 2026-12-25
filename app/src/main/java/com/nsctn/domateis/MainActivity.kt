@@ -136,7 +136,7 @@ class MainActivity : Activity(), RotationGestureController.Listener {
         refreshSoundUi()
 
         if (savedInstanceState == null) {
-            GifSplashOverlay.attach(hostContainer) {
+            GifSplashOverlay.attach(hostContainer, activeTheme) {
                 if (!isFinishing && !isDestroyed) {
                     runInitialEntryFlow()
                 }
@@ -434,16 +434,11 @@ class MainActivity : Activity(), RotationGestureController.Listener {
         }
 
         val logoBadge = ImageView(this).apply {
-            setImageResource(R.drawable.app_logo)
-            scaleType = ImageView.ScaleType.CENTER_CROP
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(0xFF0F1117.toInt())
-            }
-            clipToOutline = true
+            setImageResource(R.drawable.ic_brand_mark)
+            scaleType = ImageView.ScaleType.FIT_CENTER
         }
-        topBar.addView(logoBadge, LinearLayout.LayoutParams(dp(34), dp(34)).apply {
-            marginEnd = dp(10)
+        topBar.addView(logoBadge, LinearLayout.LayoutParams(dp(32), dp(32)).apply {
+            marginEnd = dp(8)
         })
 
         val titleColumn = LinearLayout(this).apply {

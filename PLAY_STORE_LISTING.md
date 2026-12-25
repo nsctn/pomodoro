@@ -96,3 +96,21 @@ DoMateIs does not even request internet permission. Zero ads, zero trackers, zer
 | **Finans / Sağlık Özellikleri** | Hiçbiri / **Hayır** |
 | **Ön Plan Hizmeti (`SPECIAL_USE`)** | Görev yönetimi / üretkenlik sayacı açıklaması + 20 sn ekran kaydı videosu linki (`README.md` içinde metin hazırdır) |
 | **512x512 Mağaza İkonu** | `app/src/main/res/drawable-nodpi/app_logo.png` (halihazırda tam `512x512 px` boyutundadır, doğrudan yüklenebilir) |
+
+---
+
+## 4. Sürüm Notları — `v1.2.0` (`versionCode = 4`)
+
+### Türkçe (`tr-TR`)
+```text
+• Canlı Saat Kadranı Seçici: Saate uzun basarak 4 farklı kadran stilini (Klasik Kadran, Zen Halka, Stüdyo Çerçeve, Krono 12) gerçek zamanlı önizleyin ve değiştirin.
+• Cihazdan Özel Alarm Sesi: Ek izin gerektirmeden telefonunuzdaki ses dosyalarını oturum bitiş sesi olarak seçin; ilk kurulum ekranından bildirim sesini kolayca ayarlayın.
+• Yenilenen Minimalist Logo & Vektör Açılış: Temaya uyumlu şeffaf vektör logo, pürüzsüz açılış animasyonu ve çok daha hafif uygulama boyutu.
+```
+
+### English (`en-US`)
+```text
+• Live Clock Style Selector: Long-press the timer to preview and switch between 4 clock styles (Classic Dial, Zen Ring, Studio Frame, Chrono 12) in real time.
+• Custom Local Alarm Sound: Pick any audio file from your device with zero extra permissions, plus a quick first-launch sound setup.
+• Minimalist Logo & Vector Splash: Theme-adaptive transparent vector mark, smooth native launch animation, and a significantly smaller app footprint.
+```

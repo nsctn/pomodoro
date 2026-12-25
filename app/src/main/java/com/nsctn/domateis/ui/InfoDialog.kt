@@ -4,7 +4,6 @@ import android.app.Dialog
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -37,16 +36,11 @@ object InfoDialog {
         }
 
         val logoView = ImageView(context).apply {
-            setImageResource(R.drawable.app_logo)
-            scaleType = ImageView.ScaleType.CENTER_CROP
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(0xFF0F1117.toInt())
-            }
-            clipToOutline = true
+            setImageResource(R.drawable.ic_brand_mark)
+            scaleType = ImageView.ScaleType.FIT_CENTER
         }
-        headerRow.addView(logoView, LinearLayout.LayoutParams(dp(34), dp(34)).apply {
-            marginEnd = dp(12)
+        headerRow.addView(logoView, LinearLayout.LayoutParams(dp(32), dp(32)).apply {
+            marginEnd = dp(10)
         })
 
         headerRow.addView(TextView(context).apply {

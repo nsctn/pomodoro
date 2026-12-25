@@ -1,4 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/app_logo"
-    android:inset="0%" />
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <group
+        android:scaleX="1.25"
+        android:scaleY="1.25"
+        android:translateX="24"
+        android:translateY="24">
+
+        <!-- Mercan odak halkası -->
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M34.43,16.73 A14.5,14.5 0 1,1 17.19,14.00"
+            android:strokeColor="#E87461"
+            android:strokeLineCap="round"
+            android:strokeWidth="3.4" />
+
+        <!-- Üst-sağ öncü nokta -->
+        <path
+            android:fillColor="#E87461"
+            android:pathData="M31.03,12.37 A1.75,1.75 0 1,0 31.03,15.87 A1.75,1.75 0 1,0 31.03,12.37 Z" />
+
+        <!-- Adaçayı yaprağı -->
+        <path
+            android:fillColor="#5CB89A"
+            android:pathData="M24.00,10.42 C23.71,6.36 26.90,3.75 30.38,4.04 C30.67,7.81 28.06,10.71 24.00,10.42 Z" />
+    </group>
+</vector>

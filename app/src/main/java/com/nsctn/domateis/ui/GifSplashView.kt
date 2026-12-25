@@ -11,6 +11,7 @@ import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.LinearInterpolator
 import android.widget.FrameLayout
+import com.nsctn.domateis.model.AppTheme
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.pow
@@ -23,26 +24,25 @@ import kotlin.math.sin
  */
 object GifSplashOverlay {
 
-    private const val BG_MIDNIGHT_INK = 0xFF0F1117.toInt()
-    private const val TRACK_COLOR = 0xFF242836.toInt()
     private const val CORAL_ACCENT = 0xFFE87461.toInt()
     private const val LEAF_ACCENT = 0xFF5CB89A.toInt()
 
     fun attach(
         parent: FrameLayout,
+        theme: AppTheme = AppTheme.DEFAULT,
         durationMs: Long = 1450L,
         onFinished: (() -> Unit)? = null
     ) {
         val context = parent.context
         val splashContainer = FrameLayout(context).apply {
-            setBackgroundColor(BG_MIDNIGHT_INK)
+            setBackgroundColor(theme.background)
             isClickable = true
             isFocusable = true
         }
 
         val d = context.resources.displayMetrics.density
         val sizePx = (220 * d).toInt()
-        val logoView = VectorLogoSplashView(context)
+        val logoView = VectorLogoSplashView(context, theme.ringTrack)
         splashContainer.addView(logoView, FrameLayout.LayoutParams(sizePx, sizePx, Gravity.CENTER))
 
         parent.addView(
@@ -70,14 +70,17 @@ object GifSplashOverlay {
         }, durationMs)
     }
 
-    private class VectorLogoSplashView(context: Context) : View(context) {
+    private class VectorLogoSplashView(
+        context: Context,
+        trackColor: Int
+    ) : View(context) {
 
         private val arcBounds = RectF()
         private val leafPath = Path()
 
         private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            color = TRACK_COLOR
+            color = trackColor
         }
 
         private val arcPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
