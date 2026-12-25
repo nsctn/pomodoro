@@ -67,30 +67,29 @@ jobs:
           app_id: com.nsctn.domateis
           device_image: google_apis
           verification_context: |
-            DoMateIs is a single-activity offline Pomodoro app with no accounts.
-            UI is in English. App shows a ~2.5s splash screen on launch.
-            On fresh install, "Alert Preference" modal appears post-splash.
-            Confirming modal triggers Android notification permission prompt; allow it.
-            Use Next/skip and mode tabs to navigate; do not wait for timer countdowns.
+            DoMateIs is an offline English Pomodoro app (~2.5s splash, no accounts).
+            Fresh install shows "Alert Preference" sheet; saving requests notification permission (allow it).
+            Themes (6) and Clock Styles (4) load from JSON config.
+            Tap clock: start/pause. Long-press clock: radial Clock Style overlay.
+            Use Skip/tabs; do not wait for countdowns.
           verification_prompt: |
-            Verify DoMateIs flow on fresh install and test modified components:
+            Verify DoMateIs on fresh install:
 
-            1. First Launch & Sound Onboarding
-               - Post-splash, "Alert Preference" modal shows "Silent · Vibration" selected by default.
-               - Tapping "Sound Notification" reveals chimes, volume slider, and preview.
-               - Outside tap cannot dismiss onboarding modal. "Save & Continue" saves choice & triggers notification permission. Allow it.
-               - Top bar displays saved alert summary ("Silent · Vibration" or chime name + volume %).
-               - Choice persists after app relaunch.
+            1. Onboarding & Local Sound
+               - Post-splash "Alert Preference" sheet defaults to "Silent · Vibration".
+               - Tapping "Sound Notification" reveals 4 chimes, "From Device · Choose audio file", volume slider, and Preview.
+               - Outside tap cannot dismiss onboarding; "Save & Continue" triggers notification permission (allow it).
+               - Top bar shows saved summary and persists after relaunch.
+               - In Sound settings, tapping "From Device · Choose audio file" opens Android document picker without storage permission; Back returns safely.
 
-            2. Timer Core & Navigation
-               - Start/Pause/Reset controls function as expected; tapping timer ring toggles start/pause.
-               - Switching mode tabs (Focus, Short Break, Long Break) updates durations, subtitle, and accent colors.
-               - Skip button moves to next session.
-               - Active timer displays foreground notification with Pause/Reset actions.
+            2. Timer, Accessibility & Layout
+               - Clean main screen with no cycle dots under clock; timer ring has accessibility label and icons/tabs are >= 48dp.
+               - Start/Pause/Reset, clock tap, mode tabs, Skip, and foreground notification (Pause/Reset) work.
 
-            3. Themes, Settings & Modals
-               - Palette icon opens Theme & Settings modal; selecting any of the 6 themes updates UI.
-               - Presets (Classic, Deep Focus, Quick Sprint) adjust mode durations.
-               - Info dialog opens and closes properly.
-               - Landscape rotation keeps countdown running without clipping.
-               - Check logcat for crashes or StrictMode errors.
+            3. Live Radial Clock Selector (Long-Press)
+               - Long-pressing clock opens blurred radial overlay with 4 styles (Classic Dial, Zen Ring, Studio Frame, Chrono 12).
+               - Tapping styles updates clock and title pill live; tapping clock or outside applies and closes.
+
+            4. Settings, Modals & Rotation
+               - Palette sheet switches 6 themes and 4 clock styles live without closing; presets adjust durations.
+               - Info sheet opens/closes cleanly; landscape keeps countdown unclipped; zero logcat crashes/StrictMode errors.

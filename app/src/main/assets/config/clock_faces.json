@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "clockFaces": [
+    {
+      "id": "watch_classic",
+      "labels": {
+        "en": "Classic Dial",
+        "tr": "Klasik Kadran"
+      },
+      "shape": "circle",
+      "cornerRadiusRatio": 0.0,
+      "trackStrokeDp": 3.5,
+      "progressStrokeDp": 6.5,
+      "tickStyle": "watch_60",
+      "showTipDot": true,
+      "tipDotRadiusDp": 4.5,
+      "timeTextSizeSp": 60,
+      "timeWeight": "light",
+      "showSubtitle": true
+    },
+    {
+      "id": "zen_minimal",
+      "labels": {
+        "en": "Zen Ring",
+        "tr": "Zen Halka"
+      },
+      "shape": "circle",
+      "cornerRadiusRatio": 0.0,
+      "trackStrokeDp": 2.5,
+      "progressStrokeDp": 5.0,
+      "tickStyle": "none",
+      "showTipDot": false,
+      "tipDotRadiusDp": 0.0,
+      "timeTextSizeSp": 64,
+      "timeWeight": "light",
+      "showSubtitle": true
+    },
+    {
+      "id": "studio_squircle",
+      "labels": {
+        "en": "Studio Frame",
+        "tr": "Stüdyo Çerçeve"
+      },
+      "shape": "squircle",
+      "cornerRadiusRatio": 0.28,
+      "trackStrokeDp": 3.0,
+      "progressStrokeDp": 6.0,
+      "tickStyle": "none",
+      "showTipDot": true,
+      "tipDotRadiusDp": 4.2,
+      "timeTextSizeSp": 58,
+      "timeWeight": "regular",
+      "showSubtitle": true
+    },
+    {
+      "id": "chrono_quarters",
+      "labels": {
+        "en": "Chrono 12",
+        "tr": "Krono 12"
+      },
+      "shape": "circle",
+      "cornerRadiusRatio": 0.0,
+      "trackStrokeDp": 4.5,
+      "progressStrokeDp": 8.0,
+      "tickStyle": "quarters_12",
+      "showTipDot": false,
+      "tipDotRadiusDp": 0.0,
+      "timeTextSizeSp": 58,
+      "timeWeight": "medium",
+      "showSubtitle": true
+    }
+  ]
+}

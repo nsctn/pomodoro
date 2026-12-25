@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "themes": [
+    {
+      "id": "midnight_ink",
+      "labels": {
+        "en": "Midnight Ink",
+        "tr": "Gece Mürekkebi"
+      },
+      "isLight": false,
+      "background": "#0F1117",
+      "surface": "#181B24",
+      "surfaceElevated": "#232735",
+      "textPrimary": "#F4F4F6",
+      "textSecondary": "#949AB0",
+      "focusAccent": "#E87461",
+      "breakAccent": "#5CB89A",
+      "ringTrack": "#242836",
+      "onAccent": "#121214"
+    },
+    {
+      "id": "linen_clay",
+      "labels": {
+        "en": "Linen & Clay",
+        "tr": "Keten & Kil"
+      },
+      "isLight": true,
+      "background": "#F7F4EF",
+      "surface": "#EDE7DD",
+      "surfaceElevated": "#E3DBCE",
+      "textPrimary": "#1E1D1B",
+      "textSecondary": "#6E685F",
+      "focusAccent": "#C85A3A",
+      "breakAccent": "#3E7C6B",
+      "ringTrack": "#E2DACF",
+      "onAccent": "#FFFFFF"
+    },
+    {
+      "id": "sage_calm",
+      "labels": {
+        "en": "Sage Calm",
+        "tr": "Adaçayı Sükuneti"
+      },
+      "isLight": true,
+      "background": "#EEF2ED",
+      "surface": "#E1E8DF",
+      "surfaceElevated": "#D5DFD2",
+      "textPrimary": "#1B2A22",
+      "textSecondary": "#5C6F64",
+      "focusAccent": "#3F7352",
+      "breakAccent": "#4D7C8A",
+      "ringTrack": "#D6E0D4",
+      "onAccent": "#FFFFFF"
+    },
+    {
+      "id": "nordic_dusk",
+      "labels": {
+        "en": "Nordic Dusk",
+        "tr": "Kuzey Gece Mavisi"
+      },
+      "isLight": false,
+      "background": "#131A27",
+      "surface": "#1C2537",
+      "surfaceElevated": "#263248",
+      "textPrimary": "#EBF0F7",
+      "textSecondary": "#8FA1BC",
+      "focusAccent": "#6E9EF5",
+      "breakAccent": "#6AD1C5",
+      "ringTrack": "#253147",
+      "onAccent": "#0D1522"
+    },
+    {
+      "id": "soft_lavender",
+      "labels": {
+        "en": "Soft Lavender",
+        "tr": "Lavanta Sis"
+      },
+      "isLight": true,
+      "background": "#F5F3F9",
+      "surface": "#EAE5F4",
+      "surfaceElevated": "#DED7EC",
+      "textPrimary": "#251F33",
+      "textSecondary": "#6B637E",
+      "focusAccent": "#735AE6",
+      "breakAccent": "#3D8B85",
+      "ringTrack": "#E1DAF0",
+      "onAccent": "#FFFFFF"
+    },
+    {
+      "id": "pure_onyx",
+      "labels": {
+        "en": "Pure Onyx",
+        "tr": "AMOLED Saf Siyah"
+      },
+      "isLight": false,
+      "background": "#000000",
+      "surface": "#121212",
+      "surfaceElevated": "#1E1E1E",
+      "textPrimary": "#FAFAFA",
+      "textSecondary": "#8E8E93",
+      "focusAccent": "#F2B84B",
+      "breakAccent": "#52C49B",
+      "ringTrack": "#1F1F22",
+      "onAccent": "#0A0A0A"
+    }
+  ]
+}

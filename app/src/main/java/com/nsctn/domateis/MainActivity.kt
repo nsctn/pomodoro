@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.ServiceConnection
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
@@ -17,11 +18,11 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.text.TextUtils
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.WindowInsets
-import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
@@ -29,25 +30,34 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.nsctn.domateis.config.ClockFaceRepository
+import com.nsctn.domateis.config.ThemeRepository
 import com.nsctn.domateis.model.AppTheme
+import com.nsctn.domateis.model.ClockFaceSpec
 import com.nsctn.domateis.model.PomodoroMode
 import com.nsctn.domateis.service.TimerService
 import com.nsctn.domateis.service.TimerState
 import com.nsctn.domateis.ui.CircularTimerView
+import com.nsctn.domateis.ui.ClockStyleOverlay
 import com.nsctn.domateis.ui.GifSplashOverlay
 import com.nsctn.domateis.ui.InfoDialog
 import com.nsctn.domateis.ui.SoundPreferenceDialog
 import com.nsctn.domateis.ui.ThemePickerDialog
+import com.nsctn.domateis.ui.UiEffects
+import com.nsctn.domateis.util.AudioDocumentHelper
 import com.nsctn.domateis.util.PreferencesManager
 import com.nsctn.domateis.util.RotationGestureController
+import com.nsctn.domateis.util.SystemBarHelper
 
 /**
  * Sıfır harici kütüphane bağımlılığına sahip, yüksek performanslı ve sade ana aktivite.
+ * Konfigürasyon yükleme, ses dosyası çözme ve sistem çubuğu yönetimi ayrı yardımcı birimlere devredilir.
  */
 class MainActivity : Activity(), RotationGestureController.Listener {
 
     private lateinit var prefs: PreferencesManager
     private lateinit var activeTheme: AppTheme
+    private lateinit var activeClockFace: ClockFaceSpec
     private lateinit var rotationController: RotationGestureController
 
     private val uiHandler = Handler(Looper.getMainLooper())
@@ -57,6 +67,8 @@ class MainActivity : Activity(), RotationGestureController.Listener {
     private var themeAnimator: ValueAnimator? = null
     private var startedByFaceDown = false
     private var onboardingDialogShowing = false
+    private var activeClockOverlay: ClockStyleOverlay? = null
+    private var pendingAudioPickCallback: ((uri: String, displayName: String) -> Unit)? = null
 
     // UI Bileşenleri
     private lateinit var hostContainer: FrameLayout
@@ -72,7 +84,6 @@ class MainActivity : Activity(), RotationGestureController.Listener {
     private lateinit var modeBar: LinearLayout
     private val modeTabs = linkedMapOf<PomodoroMode, TextView>()
     private lateinit var timerView: CircularTimerView
-    private val cycleDots = mutableListOf<View>()
     private lateinit var gestureFeedbackView: TextView
     private lateinit var resetButton: ImageButton
     private lateinit var primaryButton: LinearLayout
@@ -85,6 +96,13 @@ class MainActivity : Activity(), RotationGestureController.Listener {
             .alpha(0f)
             .setDuration(300L)
             .start()
+    }
+
+    private val showClockHintRunnable = Runnable {
+        if (!isFinishing && !isDestroyed && !prefs.clockStyleHintShown && activeClockOverlay == null) {
+            prefs.clockStyleHintShown = true
+            showGestureFeedback(getString(R.string.clock_style_tip), durationMs = 3400L)
+        }
     }
 
     private val serviceConnection = object : ServiceConnection {
@@ -106,11 +124,13 @@ class MainActivity : Activity(), RotationGestureController.Listener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = PreferencesManager(this)
-        activeTheme = prefs.selectedTheme
+        activeTheme = ThemeRepository.findById(this, prefs.selectedThemeId)
+        activeClockFace = ClockFaceRepository.findById(this, prefs.selectedClockFaceId)
         rotationController = RotationGestureController(this, this)
 
-        configureEdgeToEdge()
+        SystemBarHelper.configureEdgeToEdge(window)
         buildUi()
+        timerView.applySpec(activeClockFace)
         applyOrientationLayout(resources.configuration.orientation)
         applyThemeInstant(activeTheme, PomodoroMode.FOCUS)
         refreshSoundUi()
@@ -143,11 +163,14 @@ class MainActivity : Activity(), RotationGestureController.Listener {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
+        activeClockOverlay?.dismiss()
         applyOrientationLayout(newConfig.orientation)
     }
 
     override fun onDestroy() {
         uiHandler.removeCallbacks(hideFeedbackRunnable)
+        uiHandler.removeCallbacks(showClockHintRunnable)
+        activeClockOverlay?.dismiss()
         themeAnimator?.cancel()
         rotationController.stop()
         timerService?.setStateListener(null)
@@ -171,16 +194,58 @@ class MainActivity : Activity(), RotationGestureController.Listener {
                 theme = activeTheme,
                 prefs = prefs,
                 isFirstLaunch = true,
+                onPickCustomSound = { callback -> pickCustomAudio(callback) },
                 onSaved = {
                     onboardingDialogShowing = false
                     refreshSoundUi()
                     showSoundStatusFeedback()
                     requestUpfrontNotificationPermission()
+                    scheduleClockStyleHintIfNeeded(delayMs = 2800L)
                 }
             )
-        } else if (!prefs.initialPermissionRequested) {
-            requestUpfrontNotificationPermission()
+        } else {
+            if (!prefs.initialPermissionRequested) {
+                requestUpfrontNotificationPermission()
+            }
+            scheduleClockStyleHintIfNeeded(delayMs = 900L)
         }
+    }
+
+    private fun scheduleClockStyleHintIfNeeded(delayMs: Long) {
+        if (prefs.clockStyleHintShown) return
+        uiHandler.removeCallbacks(showClockHintRunnable)
+        uiHandler.postDelayed(showClockHintRunnable, delayMs)
+    }
+
+    private fun openClockStyleOverlay() {
+        if (activeClockOverlay != null) return
+        prefs.clockStyleHintShown = true
+        uiHandler.removeCallbacks(showClockHintRunnable)
+
+        val mode = latestState?.mode ?: PomodoroMode.FOCUS
+        activeClockOverlay = ClockStyleOverlay.show(
+            hostContainer = hostContainer,
+            blurTarget = rootLayout,
+            anchorTimerView = timerView,
+            clockFaces = ClockFaceRepository.all(this),
+            currentSpec = activeClockFace,
+            theme = activeTheme,
+            mode = mode,
+            progress = timerView.progress,
+            timeText = timerView.timeText,
+            subtitleText = timerView.subtitleText,
+            onSpecPreviewed = { selectedFace ->
+                activeClockFace = selectedFace
+                prefs.selectedClockFaceId = selectedFace.id
+                timerView.applySpec(selectedFace)
+            },
+            onDismissed = { finalFace ->
+                activeClockOverlay = null
+                activeClockFace = finalFace
+                prefs.selectedClockFaceId = finalFace.id
+                timerView.applySpec(finalFace)
+            }
+        )
     }
 
     private fun openSoundSettingsModal() {
@@ -189,6 +254,7 @@ class MainActivity : Activity(), RotationGestureController.Listener {
             theme = activeTheme,
             prefs = prefs,
             isFirstLaunch = false,
+            onPickCustomSound = { callback -> pickCustomAudio(callback) },
             onSaved = {
                 refreshSoundUi()
                 showSoundStatusFeedback()
@@ -196,11 +262,43 @@ class MainActivity : Activity(), RotationGestureController.Listener {
         )
     }
 
+    @Suppress("DEPRECATION")
+    private fun pickCustomAudio(onPicked: (uri: String, displayName: String) -> Unit) {
+        pendingAudioPickCallback = onPicked
+        runCatching {
+            startActivityForResult(AudioDocumentHelper.createPickIntent(), REQ_PICK_AUDIO)
+        }.onFailure {
+            pendingAudioPickCallback = null
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_PICK_AUDIO) {
+            val callback = pendingAudioPickCallback
+            pendingAudioPickCallback = null
+            if (resultCode == RESULT_OK) {
+                val uri = data?.data ?: return
+                AudioDocumentHelper.persistReadPermission(this, uri)
+                val displayName = AudioDocumentHelper.resolveDisplayName(this, uri)
+                callback?.invoke(uri.toString(), displayName)
+            }
+        }
+    }
+
+    private fun activeSoundLabel(): String =
+        if (prefs.useCustomSound && !prefs.customSoundName.isNullOrBlank()) {
+            prefs.customSoundName!!
+        } else {
+            getString(prefs.selectedChime.titleResId)
+        }
+
     private fun currentSoundSummaryText(): String =
         if (prefs.soundEnabled) {
             getString(
                 R.string.sound_summary_audible,
-                getString(prefs.selectedChime.titleResId),
+                activeSoundLabel(),
                 prefs.soundVolume
             )
         } else {
@@ -222,7 +320,7 @@ class MainActivity : Activity(), RotationGestureController.Listener {
         val message = if (prefs.soundEnabled) {
             getString(
                 R.string.feedback_sound_audible,
-                getString(prefs.selectedChime.titleResId),
+                activeSoundLabel(),
                 prefs.soundVolume
             )
         } else {
@@ -279,7 +377,7 @@ class MainActivity : Activity(), RotationGestureController.Listener {
         }
     }
 
-    private fun showGestureFeedback(message: String) {
+    private fun showGestureFeedback(message: String, durationMs: Long = 2100L) {
         uiHandler.removeCallbacks(hideFeedbackRunnable)
         gestureFeedbackView.text = message
         gestureFeedbackView.animate().cancel()
@@ -287,46 +385,10 @@ class MainActivity : Activity(), RotationGestureController.Listener {
             .alpha(1f)
             .setDuration(180L)
             .start()
-        uiHandler.postDelayed(hideFeedbackRunnable, 2100L)
+        uiHandler.postDelayed(hideFeedbackRunnable, durationMs)
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
-
-    @Suppress("DEPRECATION")
-    private fun configureEdgeToEdge() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            window.setDecorFitsSystemWindows(false)
-        } else {
-            window.decorView.systemUiVisibility =
-                View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
-                    View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
-                    View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-        }
-    }
-
-    @Suppress("DEPRECATION")
-    private fun updateSystemBars(isLight: Boolean) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            val mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
-                WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-            window.insetsController?.setSystemBarsAppearance(if (isLight) mask else 0, mask)
-        } else {
-            var flags = window.decorView.systemUiVisibility
-            flags = if (isLight) {
-                flags or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
-            } else {
-                flags and View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv()
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                flags = if (isLight) {
-                    flags or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-                } else {
-                    flags and View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR.inv()
-                }
-            }
-            window.decorView.systemUiVisibility = flags
-        }
-    }
 
     private fun buildUi() {
         rootLayout = LinearLayout(this).apply {
@@ -386,6 +448,10 @@ class MainActivity : Activity(), RotationGestureController.Listener {
 
         val titleColumn = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(48)
+            setPadding(dp(4), 0, dp(4), 0)
+            UiEffects.attachPressScale(this, 0.98f)
             setOnClickListener {
                 it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                 openSoundSettingsModal()
@@ -404,6 +470,7 @@ class MainActivity : Activity(), RotationGestureController.Listener {
             text = currentSoundSummaryText()
             textSize = 11.5f
             maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
             setPadding(0, dp(1), 0, 0)
         }
         titleColumn.addView(soundSummaryView)
@@ -412,22 +479,25 @@ class MainActivity : Activity(), RotationGestureController.Listener {
 
         infoButton = createIconButton(
             R.drawable.ic_info,
-            getString(R.string.action_info)
+            getString(R.string.action_info),
+            paddingDp = 13
         ) {
             it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
             InfoDialog.show(this, activeTheme)
-        }
-        topBar.addView(infoButton, LinearLayout.LayoutParams(dp(42), dp(42)).apply {
-            marginEnd = dp(8)
+        }.also { UiEffects.attachPressScale(it, 0.90f) }
+        topBar.addView(infoButton, LinearLayout.LayoutParams(dp(48), dp(48)).apply {
+            marginEnd = dp(4)
         })
 
         soundButton = createIconButton(
             if (prefs.soundEnabled) R.drawable.ic_sound_on else R.drawable.ic_vibrate,
-            getString(R.string.action_sound_toggle)
+            getString(R.string.action_sound_toggle),
+            paddingDp = 13
         ) {
             it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
             openSoundSettingsModal()
         }.apply {
+            UiEffects.attachPressScale(this, 0.90f)
             setOnLongClickListener {
                 it.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                 prefs.soundEnabled = !prefs.soundEnabled
@@ -436,26 +506,35 @@ class MainActivity : Activity(), RotationGestureController.Listener {
                 true
             }
         }
-        topBar.addView(soundButton, LinearLayout.LayoutParams(dp(42), dp(42)).apply {
-            marginEnd = dp(8)
+        topBar.addView(soundButton, LinearLayout.LayoutParams(dp(48), dp(48)).apply {
+            marginEnd = dp(4)
         })
 
         themeButton = createIconButton(
             R.drawable.ic_palette,
-            getString(R.string.action_theme_settings)
+            getString(R.string.action_theme_settings),
+            paddingDp = 13
         ) {
             it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
             ThemePickerDialog.show(
                 context = this,
+                themes = ThemeRepository.all(this),
+                clockFaces = ClockFaceRepository.all(this),
                 currentTheme = activeTheme,
+                currentClockFace = activeClockFace,
                 currentPreset = prefs.durationPreset,
                 soundSummaryText = currentSoundSummaryText(),
                 rotationGesturesEnabled = prefs.rotationGesturesEnabled,
                 onThemeSelected = { selected ->
                     val previous = activeTheme
                     activeTheme = selected
-                    prefs.selectedTheme = selected
+                    prefs.selectedThemeId = selected.id
                     animateThemeTransition(previous, selected, latestState?.mode ?: PomodoroMode.FOCUS)
+                },
+                onClockFaceSelected = { selectedFace ->
+                    activeClockFace = selectedFace
+                    prefs.selectedClockFaceId = selectedFace.id
+                    timerView.applySpec(selectedFace)
                 },
                 onPresetSelected = { preset ->
                     timerService?.updatePreset(preset)
@@ -468,8 +547,8 @@ class MainActivity : Activity(), RotationGestureController.Listener {
                     if (enabled) rotationController.start() else rotationController.stop()
                 }
             )
-        }
-        topBar.addView(themeButton, LinearLayout.LayoutParams(dp(42), dp(42)))
+        }.also { UiEffects.attachPressScale(it, 0.90f) }
+        topBar.addView(themeButton, LinearLayout.LayoutParams(dp(48), dp(48)))
 
         rootLayout.addView(topBar, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
@@ -482,45 +561,40 @@ class MainActivity : Activity(), RotationGestureController.Listener {
             gravity = Gravity.CENTER
         }
 
-        // Sayaç Sütunu
+        // Sayaç Sütunu (sade kadran + geçici hareket/durum geri bildirimi)
         timerColumn = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
         }
 
         timerView = CircularTimerView(this).apply {
+            accessibilityDelegate = object : View.AccessibilityDelegate() {
+                override fun onInitializeAccessibilityNodeInfo(
+                    host: View,
+                    info: android.view.accessibility.AccessibilityNodeInfo
+                ) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    val state = latestState
+                    val modeLabel = getString((state?.mode ?: PomodoroMode.FOCUS).titleResId)
+                    val timeLabel = state?.formattedTime ?: timeText
+                    info.contentDescription = "$modeLabel, $timeLabel, ${primaryLabel.text}"
+                }
+            }
+            UiEffects.attachPressScale(this, 0.97f)
             setOnClickListener {
                 it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                 startedByFaceDown = false
                 timerService?.toggleStartPause()
             }
+            setOnLongClickListener {
+                it.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                openClockStyleOverlay()
+                true
+            }
         }
         timerColumn.addView(timerView, LinearLayout.LayoutParams(dp(296), dp(296)))
 
-        // 4 Seanslık Döngü Noktaları
-        val dotsRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-        }
-        repeat(4) { index ->
-            val dot = View(this).apply {
-                background = GradientDrawable().apply {
-                    shape = GradientDrawable.OVAL
-                }
-            }
-            cycleDots.add(dot)
-            dotsRow.addView(dot, LinearLayout.LayoutParams(dp(9), dp(9)).apply {
-                if (index > 0) marginStart = dp(10)
-            })
-        }
-        timerColumn.addView(dotsRow, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.WRAP_CONTENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply {
-            topMargin = dp(16)
-        })
-
-        // Geri bildirim etiketi (hareket veya ses durumu değiştiğinde görünür)
+        // Geri bildirim etiketi (yalnızca hareket veya ses durumu değiştiğinde görünür)
         gestureFeedbackView = TextView(this).apply {
             textSize = 12f
             alpha = 0f
@@ -532,7 +606,7 @@ class MainActivity : Activity(), RotationGestureController.Listener {
             LinearLayout.LayoutParams.WRAP_CONTENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply {
-            topMargin = dp(12)
+            topMargin = dp(18)
         })
 
         // Kontrol Sütunu (Mod seçici + Butonlar)
@@ -554,6 +628,9 @@ class MainActivity : Activity(), RotationGestureController.Listener {
                 gravity = Gravity.CENTER
                 typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                 setPadding(dp(12), dp(10), dp(12), dp(10))
+                minHeight = dp(48)
+                minimumHeight = dp(48)
+                UiEffects.attachPressScale(this, 0.96f)
                 setOnClickListener {
                     it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                     timerService?.selectMode(mode)
@@ -576,7 +653,7 @@ class MainActivity : Activity(), RotationGestureController.Listener {
             it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
             startedByFaceDown = false
             timerService?.resetTimer()
-        }
+        }.also { UiEffects.attachPressScale(it, 0.92f) }
         controlsRow.addView(resetButton, LinearLayout.LayoutParams(dp(52), dp(52)).apply {
             marginEnd = dp(16)
         })
@@ -585,6 +662,7 @@ class MainActivity : Activity(), RotationGestureController.Listener {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
             setPadding(dp(26), dp(16), dp(30), dp(16))
+            UiEffects.attachPressScale(this, 0.96f)
             setOnClickListener {
                 it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                 startedByFaceDown = false
@@ -615,7 +693,7 @@ class MainActivity : Activity(), RotationGestureController.Listener {
             it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
             startedByFaceDown = false
             timerService?.skipToNext()
-        }
+        }.also { UiEffects.attachPressScale(it, 0.92f) }
         controlsRow.addView(skipButton, LinearLayout.LayoutParams(dp(52), dp(52)).apply {
             marginStart = dp(16)
         })
@@ -667,7 +745,6 @@ class MainActivity : Activity(), RotationGestureController.Listener {
         } else {
             bodyContainer.orientation = LinearLayout.VERTICAL
             timerView.layoutParams = LinearLayout.LayoutParams(dp(296), dp(296))
-            // Dikey düzende mod çubuğu üstte, sayaç ortada, butonlar altta
             controlsColumn.removeView(modeBar)
             bodyContainer.addView(modeBar, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -689,12 +766,17 @@ class MainActivity : Activity(), RotationGestureController.Listener {
         }
     }
 
-    private fun createIconButton(iconRes: Int, description: String, onClick: (View) -> Unit): ImageButton =
+    private fun createIconButton(
+        iconRes: Int,
+        description: String,
+        paddingDp: Int = 10,
+        onClick: (View) -> Unit
+    ): ImageButton =
         ImageButton(this).apply {
             setImageResource(iconRes)
             scaleType = ImageView.ScaleType.CENTER_INSIDE
             contentDescription = description
-            setPadding(dp(10), dp(10), dp(10), dp(10))
+            setPadding(dp(paddingDp), dp(paddingDp), dp(paddingDp), dp(paddingDp))
             setOnClickListener(onClick)
         }
 
@@ -704,11 +786,12 @@ class MainActivity : Activity(), RotationGestureController.Listener {
 
         timerView.progress = state.progress
         timerView.timeText = state.formattedTime
+        val modeSubtitle = getString(state.mode.titleResId).uppercase()
         if (prevState?.mode != state.mode) {
-            timerView.subtitleText = getString(state.mode.titleResId).uppercase()
+            timerView.subtitleText = modeSubtitle
         }
+        activeClockOverlay?.updateLiveTimer(state.progress, state.formattedTime, modeSubtitle)
 
-        // Ekran açık tutma durumu - yalnızca değiştiğinde pencere bayrağını güncelle
         if (prevState?.isRunning != state.isRunning) {
             if (state.isRunning) {
                 window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -717,7 +800,6 @@ class MainActivity : Activity(), RotationGestureController.Listener {
             }
         }
 
-        // Ana buton görünümü - yalnızca durum değiştiğinde güncelle
         val isResume = !state.isRunning && state.remainingMs < state.totalMs && state.remainingMs > 0L
         val prevResume = prevState != null && !prevState.isRunning && prevState.remainingMs < prevState.totalMs && prevState.remainingMs > 0L
 
@@ -735,17 +817,15 @@ class MainActivity : Activity(), RotationGestureController.Listener {
             }
         }
 
-        if (prevState?.mode != state.mode) {
+        if (prevState?.mode != state.mode || prevState.isRunning != state.isRunning) {
             applyThemeInstant(activeTheme, state.mode)
-        } else if (prevState.completedFocusInCycle != state.completedFocusInCycle) {
-            updateCycleDots(activeTheme, state.mode, state.completedFocusInCycle)
         }
     }
 
     private fun animateThemeTransition(from: AppTheme, to: AppTheme, mode: PomodoroMode) {
         themeAnimator?.cancel()
         val evaluator = ArgbEvaluator()
-        updateSystemBars(to.isLight)
+        SystemBarHelper.updateSystemBars(window, to.isLight)
 
         themeAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = 320L
@@ -754,7 +834,7 @@ class MainActivity : Activity(), RotationGestureController.Listener {
                 val f = anim.animatedValue as Float
                 val blended = AppTheme(
                     id = to.id,
-                    nameResId = to.nameResId,
+                    labels = to.labels,
                     isLight = to.isLight,
                     background = evaluator.evaluate(f, from.background, to.background) as Int,
                     surface = evaluator.evaluate(f, from.surface, to.surface) as Int,
@@ -773,20 +853,8 @@ class MainActivity : Activity(), RotationGestureController.Listener {
     }
 
     private fun applyThemeInstant(theme: AppTheme, mode: PomodoroMode) {
-        updateSystemBars(theme.isLight)
+        SystemBarHelper.updateSystemBars(window, theme.isLight)
         applyThemeColors(theme, mode)
-    }
-
-    private fun setCircleBackground(view: View, color: Int) {
-        val bg = view.background as? GradientDrawable
-        if (bg != null && bg.shape == GradientDrawable.OVAL) {
-            bg.setColor(color)
-        } else {
-            view.background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(color)
-            }
-        }
     }
 
     private fun setRoundedBackground(view: View, color: Int, cornerRadius: Float) {
@@ -806,35 +874,40 @@ class MainActivity : Activity(), RotationGestureController.Listener {
         val accent = theme.accentFor(mode)
         val d = resources.displayMetrics.density
         val pillRadius = 999f * d
+        val ripple = UiEffects.rippleColor(theme)
 
         rootLayout.setBackgroundColor(theme.background)
         titleView.setTextColor(theme.textPrimary)
         soundSummaryView.setTextColor(theme.textSecondary)
 
-        setCircleBackground(infoButton, theme.surface)
+        val titleParent = titleView.parent as? View
+        titleParent?.background = UiEffects.roundedRipple(Color.TRANSPARENT, 12f * d, ripple)
+
+        // Üst çubuk butonları sakin ghost stil (dikkat sayaca odaklanır)
+        infoButton.background = UiEffects.circleRipple(Color.TRANSPARENT, ripple)
         infoButton.setColorFilter(theme.textSecondary)
 
-        setCircleBackground(soundButton, theme.surface)
+        soundButton.background = UiEffects.circleRipple(Color.TRANSPARENT, ripple)
         soundButton.setColorFilter(if (prefs.soundEnabled) accent else theme.textSecondary)
 
-        setCircleBackground(themeButton, theme.surface)
+        themeButton.background = UiEffects.circleRipple(Color.TRANSPARENT, ripple)
         themeButton.setColorFilter(theme.textSecondary)
 
-        setCircleBackground(resetButton, theme.surface)
+        resetButton.background = UiEffects.circleRipple(theme.surface, ripple)
         resetButton.setColorFilter(theme.textSecondary)
 
-        setCircleBackground(skipButton, theme.surface)
+        skipButton.background = UiEffects.circleRipple(theme.surface, ripple)
         skipButton.setColorFilter(theme.textSecondary)
 
         setRoundedBackground(modeBar, theme.surface, pillRadius)
 
         modeTabs.forEach { (tabMode, tabView) ->
             val selected = tabMode == mode
-            if (selected) {
-                setRoundedBackground(tabView, theme.surfaceElevated, pillRadius)
-            } else {
-                tabView.background = null
-            }
+            tabView.background = UiEffects.roundedRipple(
+                fillColor = if (selected) theme.surfaceElevated else Color.TRANSPARENT,
+                cornerRadiusPx = pillRadius,
+                rippleColor = ripple
+            )
             tabView.setTextColor(if (selected) theme.textPrimary else theme.textSecondary)
         }
 
@@ -848,26 +921,25 @@ class MainActivity : Activity(), RotationGestureController.Listener {
         gestureFeedbackView.setTextColor(theme.textSecondary)
         setRoundedBackground(gestureFeedbackView, theme.surface, pillRadius)
 
-        setRoundedBackground(primaryButton, accent, pillRadius)
-        primaryIcon.setColorFilter(theme.onAccent)
-        primaryLabel.setTextColor(theme.onAccent)
-
-        updateCycleDots(theme, mode, latestState?.completedFocusInCycle ?: 0)
-    }
-
-    private fun updateCycleDots(theme: AppTheme, mode: PomodoroMode, completedCount: Int) {
-        val accent = theme.accentFor(mode)
-        cycleDots.forEachIndexed { index, dot ->
-            val bg = dot.background as? GradientDrawable
-            val color = if (index < completedCount) accent else theme.surfaceElevated
-            if (bg != null && bg.shape == GradientDrawable.OVAL) {
-                bg.setColor(color)
-            } else {
-                dot.background = GradientDrawable().apply {
-                    shape = GradientDrawable.OVAL
-                    setColor(color)
-                }
-            }
+        val isRunning = latestState?.isRunning == true
+        if (isRunning) {
+            primaryButton.background = UiEffects.roundedRipple(
+                fillColor = theme.surface,
+                cornerRadiusPx = pillRadius,
+                rippleColor = ripple,
+                strokeWidthPx = dp(1),
+                strokeColor = theme.surfaceElevated
+            )
+            primaryIcon.setColorFilter(theme.textPrimary)
+            primaryLabel.setTextColor(theme.textPrimary)
+        } else {
+            primaryButton.background = UiEffects.roundedRipple(
+                fillColor = accent,
+                cornerRadiusPx = pillRadius,
+                rippleColor = ripple
+            )
+            primaryIcon.setColorFilter(theme.onAccent)
+            primaryLabel.setTextColor(theme.onAccent)
         }
     }
 
@@ -878,5 +950,9 @@ class MainActivity : Activity(), RotationGestureController.Listener {
                 requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 100)
             }
         }
+    }
+
+    companion object {
+        private const val REQ_PICK_AUDIO = 201
     }
 }

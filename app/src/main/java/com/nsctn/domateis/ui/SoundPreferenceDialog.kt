@@ -5,18 +5,17 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
-import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
+import android.text.TextUtils
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.View
-import android.view.Window
 import android.widget.GridLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
+import android.widget.Toast
 import com.nsctn.domateis.R
 import com.nsctn.domateis.model.AppTheme
 import com.nsctn.domateis.model.ChimeSound
@@ -25,8 +24,8 @@ import com.nsctn.domateis.util.PreferencesManager
 import java.util.Locale
 
 /**
- * İlk açılışta (varsayılan: Sessiz · Titreşim) ve istendiğinde üst çubuktan/ayarlardan
- * bildirim modunu, zil sesini ve ses seviyesini seçmeyi sağlayan sade ve zarif pencere.
+ * İlk açılışta (varsayılan: Sessiz · Titreşim) ve ayarlardan bildirim modunu,
+ * dahili zil seslerini veya cihazdan seçilen özel ses dosyasını yapılandıran alt panel.
  */
 object SoundPreferenceDialog {
 
@@ -35,58 +34,74 @@ object SoundPreferenceDialog {
         theme: AppTheme,
         prefs: PreferencesManager,
         isFirstLaunch: Boolean,
+        onPickCustomSound: (onPicked: (uri: String, displayName: String) -> Unit) -> Unit,
         onSaved: () -> Unit
     ) {
-        val dialog = Dialog(context)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        if (isFirstLaunch) {
-            dialog.setCanceledOnTouchOutside(false)
-        }
+        val (dialog: Dialog, root: LinearLayout) = UiEffects.createSheetDialog(
+            context = context,
+            theme = theme,
+            canceledOnTouchOutside = !isFirstLaunch
+        )
 
         val d = context.resources.displayMetrics.density
         fun dp(v: Int): Int = (v * d).toInt()
+        val ripple = UiEffects.rippleColor(theme)
 
         var isSoundSelected = !(isFirstLaunch && !prefs.onboardingCompleted) && prefs.soundEnabled
         var selectedChime = prefs.selectedChime
         var selectedVolume = prefs.soundVolume
+        var useCustomSound = prefs.useCustomSound
+        var selectedCustomUri = prefs.customSoundUri
+        var selectedCustomName = prefs.customSoundName
 
-        val root = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(22), dp(22), dp(22), dp(18))
-            background = GradientDrawable().apply {
-                setColor(theme.surface)
-                cornerRadius = 28f * d
-                setStroke(dp(1), theme.surfaceElevated)
-            }
+        // Başlık satırı
+        val headerRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
         }
-
-        // Başlık
-        root.addView(TextView(context).apply {
+        headerRow.addView(TextView(context).apply {
             text = context.getString(
                 if (isFirstLaunch) R.string.onboarding_title else R.string.sound_modal_edit_title
             )
             textSize = 19.5f
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setTextColor(theme.textPrimary)
-        })
+        }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+
+        if (!isFirstLaunch) {
+            val closeBtn = TextView(context).apply {
+                text = "×"
+                textSize = 22f
+                gravity = Gravity.CENTER
+                contentDescription = context.getString(R.string.action_close)
+                setTextColor(theme.textSecondary)
+                background = UiEffects.circleRipple(Color.TRANSPARENT, ripple)
+                UiEffects.attachPressScale(this, 0.90f)
+                setOnClickListener { dialog.dismiss() }
+            }
+            headerRow.addView(closeBtn, LinearLayout.LayoutParams(dp(48), dp(48)))
+        }
+        root.addView(headerRow)
 
         // Alt açıklama
         root.addView(TextView(context).apply {
             text = context.getString(R.string.onboarding_subtitle)
             textSize = 13f
-            setLineSpacing(dp(2).toFloat(), 1.05f)
+            setLineSpacing(dp(2).toFloat(), 1.15f)
             setTextColor(theme.textSecondary)
-            setPadding(0, dp(6), 0, dp(14))
+            setPadding(0, dp(4), 0, dp(14))
         })
 
+        // Sessiz · Titreşim Kartı
         val silentCard = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(14), dp(13), dp(14), dp(13))
+            minimumHeight = dp(56)
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            UiEffects.attachPressScale(this, 0.98f)
         }
-        val silentIconWrap = FrameLayoutIcon(context, R.drawable.ic_vibrate, dp(38), dp(9))
-        silentCard.addView(silentIconWrap.container, LinearLayout.LayoutParams(dp(38), dp(38)).apply {
+        val silentIconWrap = CircleIcon(context, R.drawable.ic_vibrate, dp(36), dp(8))
+        silentCard.addView(silentIconWrap.container, LinearLayout.LayoutParams(dp(36), dp(36)).apply {
             marginEnd = dp(12)
         })
 
@@ -97,13 +112,12 @@ object SoundPreferenceDialog {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        val silentTitleView = TextView(context).apply {
+        silentTitleRow.addView(TextView(context).apply {
             text = context.getString(R.string.alert_option_silent_title)
             textSize = 14f
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setTextColor(theme.textPrimary)
-        }
-        silentTitleRow.addView(silentTitleView)
+        })
 
         val defaultBadge = TextView(context).apply {
             text = context.getString(R.string.alert_option_silent_badge)
@@ -140,10 +154,12 @@ object SoundPreferenceDialog {
         val soundCard = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(14), dp(13), dp(14), dp(13))
+            minimumHeight = dp(56)
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            UiEffects.attachPressScale(this, 0.98f)
         }
-        val soundIconWrap = FrameLayoutIcon(context, R.drawable.ic_sound_on, dp(38), dp(9))
-        soundCard.addView(soundIconWrap.container, LinearLayout.LayoutParams(dp(38), dp(38)).apply {
+        val soundIconWrap = CircleIcon(context, R.drawable.ic_sound_on, dp(36), dp(8))
+        soundCard.addView(soundIconWrap.container, LinearLayout.LayoutParams(dp(36), dp(36)).apply {
             marginEnd = dp(12)
         })
 
@@ -170,7 +186,7 @@ object SoundPreferenceDialog {
             topMargin = dp(10)
         })
 
-        // Opsiyonel Zil Sesi ve Seviye Bölümü
+        // Opsiyonel Zil Sesi, Cihazdan Ses ve Ses Seviyesi Bölümü
         val optionalContainer = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, dp(14), 0, 0)
@@ -191,17 +207,76 @@ object SoundPreferenceDialog {
         }
         val chimeCards = linkedMapOf<ChimeSound, Pair<LinearLayout, TextView>>()
 
-        fun renderChimeCards() {
+        val customSoundRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(48)
+            setPadding(dp(14), dp(8), dp(8), dp(8))
+            UiEffects.attachPressScale(this, 0.98f)
+        }
+        val customSoundLabel = TextView(context).apply {
+            textSize = 13f
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        }
+        customSoundRow.addView(customSoundLabel, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+
+        val customClearBtn = TextView(context).apply {
+            text = "×"
+            textSize = 18f
+            gravity = Gravity.CENTER
+            contentDescription = context.getString(R.string.sound_custom_clear)
+            background = UiEffects.circleRipple(Color.TRANSPARENT, ripple)
+            UiEffects.attachPressScale(this, 0.90f)
+        }
+        customSoundRow.addView(customClearBtn, LinearLayout.LayoutParams(dp(40), dp(40)))
+
+        fun playCurrentSelectionPreview() {
+            val uri = selectedCustomUri
+            if (useCustomSound && !uri.isNullOrBlank()) {
+                ChimePlayer.playCustomPreview(context, uri, selectedVolume) {
+                    Toast.makeText(context, R.string.sound_custom_error, Toast.LENGTH_SHORT).show()
+                    useCustomSound = false
+                    ChimePlayer.playPreview(selectedChime, selectedVolume)
+                }
+            } else {
+                ChimePlayer.playPreview(selectedChime, selectedVolume)
+            }
+        }
+
+        fun renderSoundChoices() {
             chimeCards.forEach { (chime, pair) ->
                 val (card, label) = pair
-                val active = chime == selectedChime
-                card.background = GradientDrawable().apply {
-                    setColor(if (active) theme.focusAccent else theme.background)
-                    cornerRadius = 14f * d
-                    if (!active) setStroke(dp(1), theme.surfaceElevated)
-                }
+                val active = !useCustomSound && chime == selectedChime
+                card.background = UiEffects.roundedRipple(
+                    fillColor = if (active) theme.focusAccent else theme.background,
+                    cornerRadiusPx = 14f * d,
+                    rippleColor = ripple,
+                    strokeWidthPx = if (active) 0 else dp(1),
+                    strokeColor = theme.surfaceElevated
+                )
                 label.setTextColor(if (active) theme.onAccent else theme.textPrimary)
             }
+
+            val customActive = useCustomSound && !selectedCustomUri.isNullOrBlank()
+            customSoundRow.background = UiEffects.roundedRipple(
+                fillColor = if (customActive) theme.focusAccent else theme.background,
+                cornerRadiusPx = 14f * d,
+                rippleColor = ripple,
+                strokeWidthPx = if (customActive) 0 else dp(1),
+                strokeColor = theme.surfaceElevated
+            )
+            customSoundLabel.text = if (customActive) {
+                val name = selectedCustomName?.takeIf { it.isNotBlank() }
+                    ?: context.getString(R.string.sound_custom_fallback_name)
+                context.getString(R.string.sound_custom_selected, name)
+            } else {
+                context.getString(R.string.sound_custom_pick)
+            }
+            customSoundLabel.setTextColor(if (customActive) theme.onAccent else theme.textPrimary)
+            customClearBtn.visibility = if (customActive) View.VISIBLE else View.GONE
+            customClearBtn.setTextColor(if (customActive) theme.onAccent else theme.textSecondary)
         }
 
         ChimeSound.entries.forEach { chime ->
@@ -215,12 +290,15 @@ object SoundPreferenceDialog {
             val chip = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER
+                minimumHeight = dp(48)
                 setPadding(dp(10), dp(10), dp(10), dp(10))
                 addView(label)
+                UiEffects.attachPressScale(this, 0.96f)
                 setOnClickListener {
                     it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    useCustomSound = false
                     selectedChime = chime
-                    renderChimeCards()
+                    renderSoundChoices()
                     ChimePlayer.playPreview(selectedChime, selectedVolume)
                 }
             }
@@ -233,21 +311,45 @@ object SoundPreferenceDialog {
             }
             chimeGrid.addView(chip, params)
         }
-        renderChimeCards()
+
+        customSoundRow.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            ChimePlayer.stopPreview()
+            onPickCustomSound { uri, displayName ->
+                selectedCustomUri = uri
+                selectedCustomName = displayName
+                useCustomSound = true
+                renderSoundChoices()
+                playCurrentSelectionPreview()
+            }
+        }
+
+        customClearBtn.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            useCustomSound = false
+            selectedCustomUri = null
+            selectedCustomName = null
+            renderSoundChoices()
+            ChimePlayer.playPreview(selectedChime, selectedVolume)
+        }
+
+        renderSoundChoices()
+
         optionalContainer.addView(chimeGrid, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         ))
+        optionalContainer.addView(customSoundRow, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply {
+            setMargins(dp(4), dp(6), dp(4), dp(4))
+        })
 
-        // Ses Seviyesi Kartı
+        // Ses Seviyesi Satırı (Sadeleştirilmiş, ağır kart çerçevesi olmadan)
         val volumeCard = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(14), dp(12), dp(14), dp(10))
-            background = GradientDrawable().apply {
-                setColor(theme.background)
-                cornerRadius = 16f * d
-                setStroke(dp(1), theme.surfaceElevated)
-            }
+            setPadding(dp(4), dp(12), dp(4), dp(4))
         }
 
         val volumeTopRow = LinearLayout(context).apply {
@@ -277,17 +379,21 @@ object SoundPreferenceDialog {
 
         val previewButton = TextView(context).apply {
             text = context.getString(R.string.sound_preview_action)
-            textSize = 11.5f
+            textSize = 12f
+            gravity = Gravity.CENTER
+            minHeight = dp(38)
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setTextColor(theme.textPrimary)
-            setPadding(dp(11), dp(5), dp(11), dp(5))
-            background = GradientDrawable().apply {
-                setColor(theme.surfaceElevated)
-                cornerRadius = 999f * d
-            }
+            setPadding(dp(14), dp(6), dp(14), dp(6))
+            background = UiEffects.roundedRipple(
+                fillColor = theme.surfaceElevated,
+                cornerRadiusPx = 999f * d,
+                rippleColor = ripple
+            )
+            UiEffects.attachPressScale(this, 0.94f)
             setOnClickListener {
                 it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                ChimePlayer.playPreview(selectedChime, selectedVolume)
+                playCurrentSelectionPreview()
             }
         }
         volumeTopRow.addView(previewButton)
@@ -303,7 +409,7 @@ object SoundPreferenceDialog {
             progressTintList = ColorStateList.valueOf(theme.focusAccent)
             thumbTintList = ColorStateList.valueOf(theme.focusAccent)
             progressBackgroundTintList = ColorStateList.valueOf(theme.surfaceElevated)
-            setPadding(dp(4), dp(8), dp(4), dp(2))
+            setPadding(dp(4), dp(10), dp(4), dp(4))
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                     selectedVolume = (PreferencesManager.MIN_VOLUME + progress)
@@ -314,7 +420,7 @@ object SoundPreferenceDialog {
                 override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
 
                 override fun onStopTrackingTouch(seekBar: SeekBar?) {
-                    ChimePlayer.playPreview(selectedChime, selectedVolume)
+                    playCurrentSelectionPreview()
                 }
             })
         }
@@ -328,9 +434,7 @@ object SoundPreferenceDialog {
         optionalContainer.addView(volumeCard, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply {
-            topMargin = dp(8)
-        })
+        ))
 
         root.addView(optionalContainer, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
@@ -339,28 +443,26 @@ object SoundPreferenceDialog {
 
         fun renderOptionSelection() {
             val silentActive = !isSoundSelected
-            silentCard.background = GradientDrawable().apply {
-                setColor(if (silentActive) theme.surfaceElevated else theme.background)
-                cornerRadius = 18f * d
-                setStroke(
-                    dp(if (silentActive) 2 else 1),
-                    if (silentActive) theme.focusAccent else theme.surfaceElevated
-                )
-            }
+            silentCard.background = UiEffects.roundedRipple(
+                fillColor = if (silentActive) theme.surfaceElevated else theme.background,
+                cornerRadiusPx = 18f * d,
+                rippleColor = ripple,
+                strokeWidthPx = dp(if (silentActive) 2 else 1),
+                strokeColor = if (silentActive) theme.focusAccent else theme.surfaceElevated
+            )
             silentIconWrap.applyStyle(
                 bgColor = if (silentActive) theme.focusAccent else theme.surfaceElevated,
                 tintColor = if (silentActive) theme.onAccent else theme.textSecondary
             )
 
             val soundActive = isSoundSelected
-            soundCard.background = GradientDrawable().apply {
-                setColor(if (soundActive) theme.surfaceElevated else theme.background)
-                cornerRadius = 18f * d
-                setStroke(
-                    dp(if (soundActive) 2 else 1),
-                    if (soundActive) theme.focusAccent else theme.surfaceElevated
-                )
-            }
+            soundCard.background = UiEffects.roundedRipple(
+                fillColor = if (soundActive) theme.surfaceElevated else theme.background,
+                cornerRadiusPx = 18f * d,
+                rippleColor = ripple,
+                strokeWidthPx = dp(if (soundActive) 2 else 1),
+                strokeColor = if (soundActive) theme.focusAccent else theme.surfaceElevated
+            )
             soundIconWrap.applyStyle(
                 bgColor = if (soundActive) theme.focusAccent else theme.surfaceElevated,
                 tintColor = if (soundActive) theme.onAccent else theme.textSecondary
@@ -384,7 +486,7 @@ object SoundPreferenceDialog {
             isSoundSelected = true
             renderOptionSelection()
             if (!wasSelected) {
-                ChimePlayer.playPreview(selectedChime, selectedVolume)
+                playCurrentSelectionPreview()
             }
         }
 
@@ -392,7 +494,7 @@ object SoundPreferenceDialog {
             root.addView(TextView(context).apply {
                 text = context.getString(R.string.onboarding_perm_hint)
                 textSize = 11.5f
-                setLineSpacing(dp(2).toFloat(), 1.05f)
+                setLineSpacing(dp(2).toFloat(), 1.1f)
                 setTextColor(theme.textSecondary)
                 setPadding(dp(4), dp(14), dp(4), 0)
             })
@@ -405,6 +507,9 @@ object SoundPreferenceDialog {
             prefs.soundEnabled = isSoundSelected
             prefs.selectedChime = selectedChime
             prefs.soundVolume = selectedVolume
+            prefs.useCustomSound = useCustomSound && !selectedCustomUri.isNullOrBlank()
+            prefs.customSoundUri = selectedCustomUri
+            prefs.customSoundName = selectedCustomName
             prefs.onboardingCompleted = true
             onSaved()
         }
@@ -416,13 +521,16 @@ object SoundPreferenceDialog {
             )
             textSize = 14.5f
             gravity = Gravity.CENTER
+            minHeight = dp(52)
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setTextColor(theme.onAccent)
             setPadding(dp(20), dp(14), dp(20), dp(14))
-            background = GradientDrawable().apply {
-                setColor(theme.focusAccent)
-                cornerRadius = 999f * d
-            }
+            background = UiEffects.roundedRipple(
+                fillColor = theme.focusAccent,
+                cornerRadiusPx = 999f * d,
+                rippleColor = ripple
+            )
+            UiEffects.attachPressScale(this, 0.97f)
             setOnClickListener {
                 it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                 persistAndCallback()
@@ -433,7 +541,7 @@ object SoundPreferenceDialog {
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply {
-            topMargin = dp(16)
+            topMargin = dp(18)
         })
 
         dialog.setOnCancelListener {
@@ -445,20 +553,10 @@ object SoundPreferenceDialog {
             ChimePlayer.stopPreview()
         }
 
-        val scroll = ScrollView(context).apply {
-            isVerticalScrollBarEnabled = false
-            addView(root)
-        }
-
-        dialog.setContentView(scroll)
-        val widthPx = (context.resources.displayMetrics.widthPixels * 0.91f)
-            .toInt()
-            .coerceAtMost(dp(430))
-        dialog.window?.setLayout(widthPx, LinearLayout.LayoutParams.WRAP_CONTENT)
         dialog.show()
     }
 
-    private class FrameLayoutIcon(
+    private class CircleIcon(
         context: Context,
         iconRes: Int,
         sizePx: Int,

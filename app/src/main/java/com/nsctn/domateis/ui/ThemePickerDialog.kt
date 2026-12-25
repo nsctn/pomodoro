@@ -4,308 +4,426 @@ import android.app.Dialog
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
-import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.View
-import android.view.Window
 import android.widget.GridLayout
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import com.nsctn.domateis.R
 import com.nsctn.domateis.model.AppTheme
+import com.nsctn.domateis.model.ClockFaceSpec
+import com.nsctn.domateis.model.ClockShape
 import com.nsctn.domateis.model.DurationPreset
 
 /**
- * Tek dokunuşla tema, süre profili, bitiş sesi ve döndürme geçişlerini ayarlamayı sağlayan sade pencere.
+ * Canlı tema ve saat kadranı önizlemeli, süre profilli, ses özeti ve hareket ayarlı sade Bottom Sheet.
+ * Seçenek listelerini dışarıdan alarak (DIP) konfigürasyon depolarından bağımsız çalışır.
  */
 object ThemePickerDialog {
 
     fun show(
         context: Context,
+        themes: List<AppTheme>,
+        clockFaces: List<ClockFaceSpec>,
         currentTheme: AppTheme,
+        currentClockFace: ClockFaceSpec,
         currentPreset: DurationPreset,
         soundSummaryText: String,
         rotationGesturesEnabled: Boolean,
         onThemeSelected: (AppTheme) -> Unit,
+        onClockFaceSelected: (ClockFaceSpec) -> Unit,
         onPresetSelected: (DurationPreset) -> Unit,
         onOpenSoundSettings: () -> Unit,
         onRotationGesturesToggled: (Boolean) -> Unit
     ) {
-        val dialog = Dialog(context)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        val (dialog: Dialog, root: LinearLayout) = UiEffects.createSheetDialog(
+            context = context,
+            theme = currentTheme,
+            canceledOnTouchOutside = true
+        )
+
+        var activeTheme = currentTheme
+        var activeClockFace = currentClockFace
+        var activePreset = currentPreset
+        var gesturesOn = rotationGesturesEnabled
 
         val d = context.resources.displayMetrics.density
         fun dp(v: Int): Int = (v * d).toInt()
 
-        val root = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(22), dp(20), dp(22), dp(16))
-            background = GradientDrawable().apply {
-                setColor(currentTheme.surface)
-                cornerRadius = 28f * d
-                setStroke(dp(1), currentTheme.surfaceElevated)
+        fun buildContents() {
+            // Tutamaç dışındaki tüm alt öğeleri temizleyip canlı tema değişimiyle yeniden boyar
+            while (root.childCount > 1) {
+                root.removeViewAt(1)
             }
-        }
 
-        // Başlık
-        root.addView(TextView(context).apply {
-            text = context.getString(R.string.theme_title)
-            textSize = 19f
-            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            setTextColor(currentTheme.textPrimary)
-            setPadding(0, 0, 0, dp(12))
-        })
+            val ripple = UiEffects.rippleColor(activeTheme)
+            val sheetRadius = 28f * d
+            root.background = GradientDrawable().apply {
+                setColor(activeTheme.surface)
+                cornerRadii = floatArrayOf(
+                    sheetRadius, sheetRadius,
+                    sheetRadius, sheetRadius,
+                    0f, 0f,
+                    0f, 0f
+                )
+                setStroke(dp(1), activeTheme.surfaceElevated)
+            }
+            (root.getChildAt(0).background as? GradientDrawable)?.setColor(activeTheme.surfaceElevated)
 
-        // Tema bölümü
-        root.addView(sectionLabel(context, context.getString(R.string.section_themes), currentTheme, dp(6)))
-
-        val grid = GridLayout(context).apply {
-            columnCount = 2
-            useDefaultMargins = false
-        }
-
-        AppTheme.ALL.forEach { theme ->
-            val selected = theme.id == currentTheme.id
-            val card = LinearLayout(context).apply {
+            // Başlık + Kapat ikonu
+            val headerRow = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(12), dp(10), dp(12), dp(10))
-                background = GradientDrawable().apply {
-                    setColor(if (selected) currentTheme.surfaceElevated else currentTheme.background)
-                    cornerRadius = 16f * d
-                    setStroke(
-                        dp(if (selected) 2 else 1),
-                        if (selected) currentTheme.focusAccent else currentTheme.surfaceElevated
+            }
+            headerRow.addView(TextView(context).apply {
+                text = context.getString(R.string.theme_title)
+                textSize = 19.5f
+                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                setTextColor(activeTheme.textPrimary)
+            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+
+            val closeBtn = TextView(context).apply {
+                text = "×"
+                textSize = 22f
+                gravity = Gravity.CENTER
+                contentDescription = context.getString(R.string.action_close)
+                setTextColor(activeTheme.textSecondary)
+                background = UiEffects.circleRipple(Color.TRANSPARENT, ripple)
+                UiEffects.attachPressScale(this, 0.90f)
+                setOnClickListener { dialog.dismiss() }
+            }
+            headerRow.addView(closeBtn, LinearLayout.LayoutParams(dp(48), dp(48)))
+            root.addView(headerRow)
+
+            // 1. Tema seçimi
+            root.addView(sectionLabel(context, context.getString(R.string.section_themes), activeTheme, dp(6)))
+
+            val themeGrid = GridLayout(context).apply {
+                columnCount = 2
+                useDefaultMargins = false
+            }
+
+            themes.forEach { themeOption ->
+                val selected = themeOption.id == activeTheme.id
+                val card = LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    minimumHeight = dp(48)
+                    setPadding(dp(12), dp(10), dp(12), dp(10))
+                    background = UiEffects.roundedRipple(
+                        fillColor = if (selected) activeTheme.surfaceElevated else activeTheme.background,
+                        cornerRadiusPx = 16f * d,
+                        rippleColor = ripple,
+                        strokeWidthPx = dp(if (selected) 2 else 1),
+                        strokeColor = if (selected) activeTheme.focusAccent else activeTheme.surfaceElevated
                     )
+                    UiEffects.attachPressScale(this, 0.97f)
+                    setOnClickListener {
+                        it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        activeTheme = themeOption
+                        onThemeSelected(themeOption)
+                        buildContents()
+                    }
                 }
+
+                val swatch = View(context).apply {
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.OVAL
+                        setColor(themeOption.background)
+                        setStroke(dp(3), themeOption.focusAccent)
+                    }
+                }
+                card.addView(swatch, LinearLayout.LayoutParams(dp(20), dp(20)).apply {
+                    marginEnd = dp(10)
+                })
+
+                card.addView(TextView(context).apply {
+                    text = themeOption.labelFor()
+                    textSize = 13f
+                    maxLines = 1
+                    typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                    setTextColor(activeTheme.textPrimary)
+                })
+
+                val params = GridLayout.LayoutParams().apply {
+                    width = 0
+                    height = GridLayout.LayoutParams.WRAP_CONTENT
+                    columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                    setMargins(dp(4), dp(4), dp(4), dp(4))
+                }
+                themeGrid.addView(card, params)
+            }
+            root.addView(themeGrid, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ))
+
+            root.addView(UiEffects.hairlineDivider(context, activeTheme, verticalMarginDp = 14))
+
+            // 2. Saat kadranı stili (config/clock_faces.json)
+            root.addView(sectionLabel(context, context.getString(R.string.section_clock_style), activeTheme, 0))
+
+            val clockGrid = GridLayout(context).apply {
+                columnCount = 2
+                useDefaultMargins = false
+            }
+
+            clockFaces.forEach { faceOption ->
+                val selected = faceOption.id == activeClockFace.id
+                val card = LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    minimumHeight = dp(48)
+                    setPadding(dp(12), dp(10), dp(12), dp(10))
+                    background = UiEffects.roundedRipple(
+                        fillColor = if (selected) activeTheme.surfaceElevated else activeTheme.background,
+                        cornerRadiusPx = 16f * d,
+                        rippleColor = ripple,
+                        strokeWidthPx = dp(if (selected) 2 else 1),
+                        strokeColor = if (selected) activeTheme.focusAccent else activeTheme.surfaceElevated
+                    )
+                    UiEffects.attachPressScale(this, 0.97f)
+                    setOnClickListener {
+                        it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        activeClockFace = faceOption
+                        onClockFaceSelected(faceOption)
+                        buildContents()
+                    }
+                }
+
+                // Saat şeklini yansıtan minimal geometri önizleme rozeti
+                val shapeGlyph = View(context).apply {
+                    val strokeColor = if (selected) activeTheme.focusAccent else activeTheme.textSecondary
+                    val strokePx = dp(if (faceOption.progressStrokeDp >= 7.5f) 3 else 2)
+                    background = GradientDrawable().apply {
+                        setColor(Color.TRANSPARENT)
+                        setStroke(strokePx, strokeColor)
+                        if (faceOption.shape == ClockShape.CIRCLE) {
+                            shape = GradientDrawable.OVAL
+                        } else {
+                            shape = GradientDrawable.RECTANGLE
+                            cornerRadius = 5f * d
+                        }
+                    }
+                }
+                card.addView(shapeGlyph, LinearLayout.LayoutParams(dp(18), dp(18)).apply {
+                    marginEnd = dp(10)
+                })
+
+                card.addView(TextView(context).apply {
+                    text = faceOption.labelFor()
+                    textSize = 13f
+                    maxLines = 1
+                    typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                    setTextColor(activeTheme.textPrimary)
+                })
+
+                val params = GridLayout.LayoutParams().apply {
+                    width = 0
+                    height = GridLayout.LayoutParams.WRAP_CONTENT
+                    columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                    setMargins(dp(4), dp(4), dp(4), dp(4))
+                }
+                clockGrid.addView(card, params)
+            }
+            root.addView(clockGrid, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ))
+
+            root.addView(UiEffects.hairlineDivider(context, activeTheme, verticalMarginDp = 14))
+
+            // 3. Süre profili bölümü
+            root.addView(sectionLabel(context, context.getString(R.string.section_presets), activeTheme, 0))
+
+            val presetRow = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+            }
+
+            DurationPreset.entries.forEachIndexed { index, preset ->
+                val selected = preset.id == activePreset.id
+                val item = LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    minimumHeight = dp(52)
+                    setPadding(dp(8), dp(10), dp(8), dp(10))
+                    background = UiEffects.roundedRipple(
+                        fillColor = if (selected) activeTheme.focusAccent else activeTheme.background,
+                        cornerRadiusPx = 16f * d,
+                        rippleColor = ripple,
+                        strokeWidthPx = if (selected) 0 else dp(1),
+                        strokeColor = activeTheme.surfaceElevated
+                    )
+                    UiEffects.attachPressScale(this, 0.96f)
+                    setOnClickListener {
+                        it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        activePreset = preset
+                        onPresetSelected(preset)
+                        buildContents()
+                    }
+                }
+
+                item.addView(TextView(context).apply {
+                    text = context.getString(preset.titleResId)
+                    textSize = 12.5f
+                    typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                    setTextColor(if (selected) activeTheme.onAccent else activeTheme.textPrimary)
+                })
+                item.addView(TextView(context).apply {
+                    text = context.getString(preset.subtitleResId)
+                    textSize = 11f
+                    setPadding(0, dp(2), 0, 0)
+                    setTextColor(if (selected) activeTheme.onAccent else activeTheme.textSecondary)
+                })
+
+                presetRow.addView(item, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    if (index > 0) marginStart = dp(8)
+                })
+            }
+            root.addView(presetRow, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = dp(4)
+            })
+
+            root.addView(UiEffects.hairlineDivider(context, activeTheme, verticalMarginDp = 14))
+
+            // 4. Bitiş Sesi ve Seviyesi Bölümü
+            root.addView(sectionLabel(context, context.getString(R.string.section_sound), activeTheme, 0))
+
+            val soundRowCard = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = dp(52)
+                setPadding(dp(4), dp(8), dp(4), dp(8))
+                background = UiEffects.roundedRipple(Color.TRANSPARENT, 14f * d, ripple)
+                UiEffects.attachPressScale(this, 0.98f)
                 setOnClickListener {
-                    onThemeSelected(theme)
+                    it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                     dialog.dismiss()
+                    onOpenSoundSettings()
                 }
             }
 
-            val swatch = View(context).apply {
-                background = GradientDrawable().apply {
-                    shape = GradientDrawable.OVAL
-                    setColor(theme.background)
-                    setStroke(dp(3), theme.focusAccent)
-                }
+            val soundInfoCol = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
             }
-            card.addView(swatch, LinearLayout.LayoutParams(dp(22), dp(22)).apply {
+            soundInfoCol.addView(TextView(context).apply {
+                text = context.getString(R.string.sound_modal_edit_title)
+                textSize = 14f
+                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                setTextColor(activeTheme.textPrimary)
+            })
+            soundInfoCol.addView(TextView(context).apply {
+                text = soundSummaryText
+                textSize = 12f
+                setPadding(0, dp(3), 0, 0)
+                setTextColor(activeTheme.focusAccent)
+            })
+            soundRowCard.addView(soundInfoCol, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+
+            soundRowCard.addView(TextView(context).apply {
+                text = "›"
+                textSize = 22f
+                setTextColor(activeTheme.textSecondary)
+                setPadding(dp(8), 0, dp(4), 0)
+            })
+            root.addView(soundRowCard, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ))
+
+            root.addView(UiEffects.hairlineDivider(context, activeTheme, verticalMarginDp = 12))
+
+            // 5. Döndürme geçişleri bölümü
+            root.addView(sectionLabel(context, context.getString(R.string.section_gestures), activeTheme, 0))
+
+            val gestureCard = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = dp(52)
+                setPadding(dp(4), dp(8), dp(4), dp(8))
+                background = UiEffects.roundedRipple(Color.TRANSPARENT, 14f * d, ripple)
+                UiEffects.attachPressScale(this, 0.98f)
+            }
+
+            val gestureTextCol = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+            }
+            gestureTextCol.addView(TextView(context).apply {
+                text = context.getString(R.string.gestures_title)
+                textSize = 14f
+                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                setTextColor(activeTheme.textPrimary)
+            })
+            gestureTextCol.addView(TextView(context).apply {
+                text = context.getString(R.string.gestures_desc)
+                textSize = 11.5f
+                setPadding(0, dp(3), 0, 0)
+                setTextColor(activeTheme.textSecondary)
+            })
+            gestureCard.addView(gestureTextCol, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
                 marginEnd = dp(10)
             })
 
-            card.addView(TextView(context).apply {
-                text = context.getString(theme.nameResId)
-                textSize = 13f
-                maxLines = 1
+            val statusBadge = TextView(context).apply {
+                textSize = 12f
                 typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-                setTextColor(currentTheme.textPrimary)
-            })
-
-            val params = GridLayout.LayoutParams().apply {
-                width = 0
-                height = GridLayout.LayoutParams.WRAP_CONTENT
-                columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
-                setMargins(dp(4), dp(4), dp(4), dp(4))
+                setPadding(dp(14), dp(7), dp(14), dp(7))
             }
-            grid.addView(card, params)
-        }
-        root.addView(grid, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ))
 
-        // Süre profili bölümü
-        root.addView(sectionLabel(context, context.getString(R.string.section_presets), currentTheme, dp(14)))
-
-        val presetRow = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-        }
-
-        DurationPreset.entries.forEachIndexed { index, preset ->
-            val selected = preset.id == currentPreset.id
-            val item = LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                setPadding(dp(8), dp(10), dp(8), dp(10))
-                background = GradientDrawable().apply {
-                    setColor(if (selected) currentTheme.focusAccent else currentTheme.background)
-                    cornerRadius = 16f * d
-                    if (!selected) setStroke(dp(1), currentTheme.surfaceElevated)
-                }
-                setOnClickListener {
-                    onPresetSelected(preset)
-                    dialog.dismiss()
+            fun renderBadge() {
+                statusBadge.text = context.getString(if (gesturesOn) R.string.state_on else R.string.state_off)
+                statusBadge.setTextColor(if (gesturesOn) activeTheme.onAccent else activeTheme.textSecondary)
+                statusBadge.background = GradientDrawable().apply {
+                    setColor(if (gesturesOn) activeTheme.focusAccent else activeTheme.surfaceElevated)
+                    cornerRadius = 999f * d
                 }
             }
-
-            item.addView(TextView(context).apply {
-                text = context.getString(preset.titleResId)
-                textSize = 12.5f
-                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-                setTextColor(if (selected) currentTheme.onAccent else currentTheme.textPrimary)
-            })
-            item.addView(TextView(context).apply {
-                text = context.getString(preset.subtitleResId)
-                textSize = 11f
-                setPadding(0, dp(2), 0, 0)
-                setTextColor(if (selected) currentTheme.onAccent else currentTheme.textSecondary)
-            })
-
-            presetRow.addView(item, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                if (index > 0) marginStart = dp(8)
-            })
-        }
-        root.addView(presetRow, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply {
-            topMargin = dp(6)
-        })
-
-        // Bitiş Sesi ve Seviyesi Bölümü
-        root.addView(sectionLabel(context, context.getString(R.string.section_sound), currentTheme, dp(14)))
-
-        val soundRowCard = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(14), dp(12), dp(14), dp(12))
-            background = GradientDrawable().apply {
-                setColor(currentTheme.background)
-                cornerRadius = 16f * d
-                setStroke(dp(1), currentTheme.surfaceElevated)
-            }
-            setOnClickListener {
-                dialog.dismiss()
-                onOpenSoundSettings()
-            }
-        }
-
-        val soundInfoCol = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-        }
-        soundInfoCol.addView(TextView(context).apply {
-            text = context.getString(R.string.sound_modal_edit_title)
-            textSize = 13.5f
-            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            setTextColor(currentTheme.textPrimary)
-        })
-        soundInfoCol.addView(TextView(context).apply {
-            text = soundSummaryText
-            textSize = 12f
-            setPadding(0, dp(3), 0, 0)
-            setTextColor(currentTheme.focusAccent)
-        })
-        soundRowCard.addView(soundInfoCol, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-
-        soundRowCard.addView(TextView(context).apply {
-            text = "›"
-            textSize = 20f
-            setTextColor(currentTheme.textSecondary)
-            setPadding(dp(8), 0, dp(2), 0)
-        })
-
-        root.addView(soundRowCard, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply {
-            topMargin = dp(4)
-        })
-
-        // Döndürme geçişleri bölümü
-        root.addView(sectionLabel(context, context.getString(R.string.section_gestures), currentTheme, dp(14)))
-
-        var gesturesOn = rotationGesturesEnabled
-        val gestureCard = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(14), dp(12), dp(14), dp(12))
-            background = GradientDrawable().apply {
-                setColor(currentTheme.background)
-                cornerRadius = 16f * d
-                setStroke(dp(1), currentTheme.surfaceElevated)
-            }
-        }
-
-        val gestureTextCol = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-        }
-        gestureTextCol.addView(TextView(context).apply {
-            text = context.getString(R.string.gestures_title)
-            textSize = 13.5f
-            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            setTextColor(currentTheme.textPrimary)
-        })
-        gestureTextCol.addView(TextView(context).apply {
-            text = context.getString(R.string.gestures_desc)
-            textSize = 11.5f
-            setPadding(0, dp(3), 0, 0)
-            setTextColor(currentTheme.textSecondary)
-        })
-        gestureCard.addView(gestureTextCol, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-            marginEnd = dp(10)
-        })
-
-        val statusBadge = TextView(context).apply {
-            textSize = 12f
-            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            setPadding(dp(12), dp(6), dp(12), dp(6))
-        }
-
-        fun renderBadge() {
-            statusBadge.text = context.getString(if (gesturesOn) R.string.state_on else R.string.state_off)
-            statusBadge.setTextColor(if (gesturesOn) currentTheme.onAccent else currentTheme.textSecondary)
-            statusBadge.background = GradientDrawable().apply {
-                setColor(if (gesturesOn) currentTheme.focusAccent else currentTheme.surfaceElevated)
-                cornerRadius = 999f * d
-            }
-        }
-        renderBadge()
-        gestureCard.addView(statusBadge)
-
-        gestureCard.setOnClickListener {
-            gesturesOn = !gesturesOn
             renderBadge()
-            onRotationGesturesToggled(gesturesOn)
+            gestureCard.addView(statusBadge)
+
+            gestureCard.setOnClickListener {
+                it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                gesturesOn = !gesturesOn
+                renderBadge()
+                onRotationGesturesToggled(gesturesOn)
+            }
+
+            root.addView(gestureCard, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ))
+
+            // Tutarlı Kapat butonu
+            val doneBtn = TextView(context).apply {
+                text = context.getString(R.string.close)
+                textSize = 14.5f
+                gravity = Gravity.CENTER
+                minHeight = dp(48)
+                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                setTextColor(activeTheme.textPrimary)
+                setPadding(dp(16), dp(12), dp(16), dp(12))
+                background = UiEffects.roundedRipple(
+                    fillColor = activeTheme.surfaceElevated,
+                    cornerRadiusPx = 999f * d,
+                    rippleColor = ripple
+                )
+                UiEffects.attachPressScale(this, 0.97f)
+                setOnClickListener { dialog.dismiss() }
+            }
+            root.addView(doneBtn, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = dp(16)
+            })
         }
 
-        root.addView(gestureCard, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply {
-            topMargin = dp(4)
-        })
-
-        // Kapat butonu
-        root.addView(TextView(context).apply {
-            text = context.getString(R.string.close)
-            textSize = 14f
-            gravity = Gravity.CENTER
-            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            setTextColor(currentTheme.textSecondary)
-            setPadding(dp(16), dp(14), dp(16), dp(4))
-            setOnClickListener { dialog.dismiss() }
-        }, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply {
-            topMargin = dp(6)
-        })
-
-        val scroll = ScrollView(context).apply {
-            isVerticalScrollBarEnabled = false
-            addView(root)
-        }
-
-        dialog.setContentView(scroll)
-        val widthPx = (context.resources.displayMetrics.widthPixels * 0.90f)
-            .toInt()
-            .coerceAtMost(dp(420))
-        dialog.window?.setLayout(widthPx, LinearLayout.LayoutParams.WRAP_CONTENT)
+        buildContents()
         dialog.show()
     }
 

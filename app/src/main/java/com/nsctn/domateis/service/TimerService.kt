@@ -1,5 +1,6 @@
 package com.nsctn.domateis.service
 
+import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -51,6 +52,7 @@ class TimerService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var prefs: PreferencesManager
     private lateinit var notificationManager: NotificationManager
+    private lateinit var alarmManager: AlarmManager
 
     private var mode: PomodoroMode = PomodoroMode.FOCUS
     private var preset: DurationPreset = DurationPreset.CLASSIC
@@ -88,6 +90,12 @@ class TimerService : Service() {
         }
     }
 
+    private val delayedStopRunnable = Runnable {
+        if (!isRunning && !isBound) {
+            stopSelf()
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         prefs = PreferencesManager(this)
@@ -96,19 +104,34 @@ class TimerService : Service() {
         remainingMs = totalMs
         completedFocusInCycle = prefs.completedFocusToday % 4
         notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        ensureNotificationChannel()
+        alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        ensureNotificationChannels()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_TOGGLE -> toggleStartPause()
             ACTION_RESET -> resetTimer()
+            ACTION_ALARM_CHECK -> {
+                if (isRunning) {
+                    val left = (endTimeElapsedMs - SystemClock.elapsedRealtime()).coerceAtLeast(0L)
+                    remainingMs = left
+                    if (left <= 0L) {
+                        onTimerFinished()
+                    } else {
+                        scheduleCompletionWakeup(endTimeElapsedMs)
+                        handler.removeCallbacks(tickRunnable)
+                        handler.post(tickRunnable)
+                    }
+                }
+            }
         }
         return START_NOT_STICKY
     }
 
     override fun onBind(intent: Intent?): IBinder {
         isBound = true
+        handler.removeCallbacks(delayedStopRunnable)
         return binder
     }
 
@@ -120,6 +143,8 @@ class TimerService : Service() {
 
     override fun onDestroy() {
         handler.removeCallbacks(tickRunnable)
+        handler.removeCallbacks(delayedStopRunnable)
+        cancelCompletionWakeup()
         super.onDestroy()
     }
 
@@ -146,6 +171,8 @@ class TimerService : Service() {
 
     fun startTimer() {
         if (isRunning) return
+        ChimePlayer.stopPreview()
+        handler.removeCallbacks(delayedStopRunnable)
         if (remainingMs <= 0L) {
             remainingMs = totalMs
         }
@@ -159,6 +186,7 @@ class TimerService : Service() {
             startService(serviceIntent)
         }
         startForegroundSafely()
+        scheduleCompletionWakeup(endTimeElapsedMs)
         handler.removeCallbacks(tickRunnable)
         handler.post(tickRunnable)
         notifyListener()
@@ -169,6 +197,7 @@ class TimerService : Service() {
         remainingMs = (endTimeElapsedMs - SystemClock.elapsedRealtime()).coerceAtLeast(0L)
         isRunning = false
         handler.removeCallbacks(tickRunnable)
+        cancelCompletionWakeup()
         stopForegroundSafely()
         notifyListener()
         if (!isBound) {
@@ -177,8 +206,11 @@ class TimerService : Service() {
     }
 
     fun resetTimer() {
+        ChimePlayer.stopPreview()
         isRunning = false
         handler.removeCallbacks(tickRunnable)
+        handler.removeCallbacks(delayedStopRunnable)
+        cancelCompletionWakeup()
         totalMs = preset.durationMillis(mode)
         remainingMs = totalMs
         stopForegroundSafely()
@@ -190,8 +222,11 @@ class TimerService : Service() {
 
     fun selectMode(newMode: PomodoroMode) {
         if (mode == newMode && !isRunning) return
+        ChimePlayer.stopPreview()
         isRunning = false
         handler.removeCallbacks(tickRunnable)
+        handler.removeCallbacks(delayedStopRunnable)
+        cancelCompletionWakeup()
         mode = newMode
         totalMs = preset.durationMillis(mode)
         remainingMs = totalMs
@@ -203,8 +238,11 @@ class TimerService : Service() {
     }
 
     fun skipToNext() {
+        ChimePlayer.stopPreview()
         isRunning = false
         handler.removeCallbacks(tickRunnable)
+        handler.removeCallbacks(delayedStopRunnable)
+        cancelCompletionWakeup()
         advanceMode(countAsCompleted = false)
         stopForegroundSafely()
         notifyListener()
@@ -226,6 +264,7 @@ class TimerService : Service() {
         prefs.durationPreset = newPreset
         isRunning = false
         handler.removeCallbacks(tickRunnable)
+        cancelCompletionWakeup()
         totalMs = preset.durationMillis(mode)
         remainingMs = totalMs
         stopForegroundSafely()
@@ -238,23 +277,66 @@ class TimerService : Service() {
     private fun onTimerFinished() {
         isRunning = false
         handler.removeCallbacks(tickRunnable)
+        cancelCompletionWakeup()
         val finishedMode = mode
 
-        ChimePlayer.playCompletionChime(
-            context = this,
-            soundEnabled = prefs.soundEnabled,
-            sound = prefs.selectedChime,
-            volumePercent = prefs.soundVolume
-        )
         advanceMode(countAsCompleted = true)
         stopForegroundSafely()
         showCompletionNotification(finishedMode)
         notifyListener()
 
-        if (!isBound) {
-            stopSelf()
+        val customUri = if (prefs.useCustomSound) prefs.customSoundUri else null
+        if (!isBound && prefs.soundEnabled) {
+            // Ses çalarken servisin hemen sonlandırılıp sürecin öldürülmesini önle
+            handler.removeCallbacks(delayedStopRunnable)
+            handler.postDelayed(delayedStopRunnable, 14_000L)
+        }
+
+        ChimePlayer.playCompletionChime(
+            context = applicationContext,
+            soundEnabled = prefs.soundEnabled,
+            sound = prefs.selectedChime,
+            volumePercent = prefs.soundVolume,
+            customUri = customUri,
+            onPlaybackFinished = {
+                if (!isRunning && !isBound) {
+                    handler.removeCallbacks(delayedStopRunnable)
+                    stopSelf()
+                }
+            }
+        )
+
+        if (!isBound && !prefs.soundEnabled) {
+            handler.removeCallbacks(delayedStopRunnable)
+            handler.postDelayed(delayedStopRunnable, 450L)
         }
     }
+
+    private fun scheduleCompletionWakeup(triggerElapsedMs: Long) {
+        runCatching {
+            val pi = completionWakeupPendingIntent()
+            alarmManager.cancel(pi)
+            alarmManager.setAndAllowWhileIdle(
+                AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                triggerElapsedMs,
+                pi
+            )
+        }
+    }
+
+    private fun cancelCompletionWakeup() {
+        runCatching {
+            alarmManager.cancel(completionWakeupPendingIntent())
+        }
+    }
+
+    private fun completionWakeupPendingIntent(): PendingIntent =
+        PendingIntent.getService(
+            this,
+            4,
+            Intent(this, TimerService::class.java).apply { action = ACTION_ALARM_CHECK },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
 
     private fun advanceMode(countAsCompleted: Boolean) {
         if (mode == PomodoroMode.FOCUS) {
@@ -278,9 +360,9 @@ class TimerService : Service() {
         stateListener?.invoke(getCurrentState())
     }
 
-    private fun ensureNotificationChannel() {
+    private fun ensureNotificationChannels() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
+            val ongoingChannel = NotificationChannel(
                 CHANNEL_ID,
                 getString(R.string.notif_channel_name),
                 NotificationManager.IMPORTANCE_LOW
@@ -288,7 +370,18 @@ class TimerService : Service() {
                 description = getString(R.string.notif_channel_desc)
                 setShowBadge(false)
             }
-            notificationManager.createNotificationChannel(channel)
+            notificationManager.createNotificationChannel(ongoingChannel)
+
+            val doneChannel = NotificationChannel(
+                CHANNEL_DONE_ID,
+                getString(R.string.notif_done_channel_name),
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply {
+                description = getString(R.string.notif_done_channel_desc)
+                setSound(null, null)
+                enableVibration(false)
+            }
+            notificationManager.createNotificationChannel(doneChannel)
         }
     }
 
@@ -388,7 +481,7 @@ class TimerService : Service() {
                 getString(R.string.notif_done_break)
             }
             val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                Notification.Builder(this, CHANNEL_ID)
+                Notification.Builder(this, CHANNEL_DONE_ID)
             } else {
                 @Suppress("DEPRECATION")
                 Notification.Builder(this)
@@ -406,9 +499,11 @@ class TimerService : Service() {
 
     companion object {
         private const val CHANNEL_ID = "pomodoro_timer_channel"
+        private const val CHANNEL_DONE_ID = "pomodoro_done_channel"
         private const val NOTIF_ID_ONGOING = 1001
         private const val NOTIF_ID_DONE = 1002
         const val ACTION_TOGGLE = "com.nsctn.domateis.ACTION_TOGGLE"
         const val ACTION_RESET = "com.nsctn.domateis.ACTION_RESET"
+        const val ACTION_ALARM_CHECK = "com.nsctn.domateis.ACTION_ALARM_CHECK"
     }
 }

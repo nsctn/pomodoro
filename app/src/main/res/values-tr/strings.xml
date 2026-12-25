@@ -11,6 +11,7 @@
     <string name="action_skip">Sonraki</string>
     <string name="theme_title">Tema ve Ayarlar</string>
     <string name="section_themes">Tema Seçimi</string>
+    <string name="section_clock_style">Saat Stili</string>
     <string name="section_presets">Süre Profili</string>
     <string name="section_sound">Bitiş Sesi ve Seviyesi</string>
     <string name="section_gestures">Döndürme Geçişleri</string>
@@ -40,13 +41,6 @@
     <string name="preset_sprint_title">Hızlı Sprint</string>
     <string name="preset_sprint_subtitle">15 · 3 · 10 dk</string>
 
-    <string name="theme_midnight_ink">Gece Mürekkebi</string>
-    <string name="theme_linen_clay">Keten &amp; Kil</string>
-    <string name="theme_sage_calm">Adaçayı Sükuneti</string>
-    <string name="theme_nordic_dusk">Kuzey Gece Mavisi</string>
-    <string name="theme_soft_lavender">Lavanta Sis</string>
-    <string name="theme_pure_onyx">AMOLED Saf Siyah</string>
-
     <string name="chime_zen">Zen Çanı</string>
     <string name="chime_crystal">Kristal Zil</string>
     <string name="chime_bowl">Tibet Kasesi</string>
@@ -68,9 +62,17 @@
     <string name="sound_optional_header">ZİL SESİ VE SEVİYESİ (OPSİYONEL)</string>
     <string name="sound_volume_label">Ses Seviyesi</string>
     <string name="sound_preview_action">Dinle</string>
+    <string name="sound_custom_pick">Cihazdan Seç · Ses dosyası seç</string>
+    <string name="sound_custom_selected">Cihaz · %1$s</string>
+    <string name="sound_custom_clear">Özel sesi kaldır</string>
+    <string name="sound_custom_error">Dosya çalınamadı, dahili zil çalınıyor</string>
+    <string name="sound_custom_fallback_name">Özel Ses</string>
     <string name="onboarding_perm_hint">Devam ettiğinizde, odak sonunda kesinti yaşamamanız için bildirim izni baştan istenecektir.</string>
     <string name="onboarding_confirm">Tercihi Kaydet ve Başla</string>
     <string name="sound_save_action">Tercihi Kaydet</string>
+    <string name="action_close">Kapat</string>
+    <string name="notif_done_channel_name">Seans Tamamlandı</string>
+    <string name="notif_done_channel_desc">Odak veya mola süresi bittiğinde uyarı gösterir</string>
 
     <string name="action_info">DoMateIs &amp; Pomodoro Hakkında</string>
     <string name="info_dialog_title">DoMateIs Nedir?</string>
@@ -79,9 +81,12 @@
     <string name="info_section_how">NASIL KULLANILIR?</string>
     <string name="info_step_1">1. Tek bir görev seçin ve 25 dakika kesintisiz odaklanın.</string>
     <string name="info_step_2">2. Zil çaldığında 5 dakikalık kısa bir mola verin.</string>
-    <string name="info_step_3">3. 4 odak seansı (4 nokta) tamamlandığında 15 dakikalık uzun mola yapın.</string>
+    <string name="info_step_3">3. 4 odak seansı tamamlandığında 15 dakikalık uzun mola yapın.</string>
     <string name="info_section_tips">PRATİK HAREKETLER</string>
-    <string name="info_tips_body">Telefonu masaya yüzüstü bıraktığınızda odak otomatik başlar, elinize aldığınızda duraklar. Sayaç duruyorken bileğinizi sağa/sola hafifçe eğip düzelterek (yatay ekranla çakışmadan) mod değiştirebilirsiniz.</string>
+    <string name="info_tips_body">Canlı kadran seçiciyi açmak için saate uzun basın. Telefonu masaya yüzüstü bıraktığınızda odak otomatik başlar, elinize aldığınızda duraklar; duruyorken bileğinizi sağa/sola eğerek mod değiştirebilirsiniz.</string>
+    <string name="clock_overlay_hint">Uygulamak için saate veya dışarıya dokunun</string>
+    <string name="clock_overlay_apply_desc">Seçili saat stilini uygula</string>
+    <string name="clock_style_tip">İpucu · Saat stilini değiştirmek için saate uzun basın</string>
     <string name="info_section_privacy">GİZLİLİK VE ÇEVRİMDIŞI</string>
     <string name="info_privacy_body">DoMateIs %100 çevrimdışı çalışır; reklam, izleyici (tracker) veya üçüncü parti kütüphane içermez ve hiçbir kişisel veri toplamaz. Tüm tercihleriniz yalnızca cihazınızda saklanır.</string>
 </resources>

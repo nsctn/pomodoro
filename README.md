@@ -11,8 +11,9 @@ Kullanımı zahmetsiz, arayüzü sade ve modern, **sıfır üçüncü parti küt
   - **Dikeyde baş aşağı (180°) çevirme:** Sayacı başlatır veya duraklatır.
   - İsteğe bağlı olarak *Tema ve Ayarlar* penceresinden tek dokunuşla açılıp kapatılabilir.
 - **Uyarlanabilir Dikey & Yatay Arayüz:** Telefon ve tabletlerde (Android 16 büyük ekran kurallarıyla tam uyumlu) kesintisiz iki sütunlu yatay veya tek sütunlu dikey düzene uyum sağlar.
-- **6 Modern Tema (Anlık Renk Geçişli):** Gece Mürekkebi, Keten & Kil, Adaçayı Sükuneti, Kuzey Gece Mavisi, Lavanta Sis ve AMOLED Saf Siyah.
-- **Arka Plan Güvenilirliği & Sentezlenmiş Zil:** `SystemClock.elapsedRealtime()` tabanlı `TimerService` ve ses dosyası gerektirmeyen `ChimePlayer`.
+- **6 Modern Tema & 4 Saat Kadranı Stili (Konfigürasyon Tabanlı):** Renk paletleri (`assets/config/themes.json`) ve saat kadranı geometrisi (`assets/config/clock_faces.json`) deklaratif JSON dosyalarından yüklenir; canlı önizleme ile anlık değiştirilir.
+- **Arka Plan Güvenilirliği, Sentezlenmiş Zil & Lokal Ses:** `SystemClock.elapsedRealtime()` + Doze uyandırmalı `TimerService`, ses dosyası gerektirmeyen `ChimePlayer` ve cihazdan lokal alarm sesi seçimi.
+- **Mimari Karar Kayıtları (ADR):** Projenin KISS, SOLID ve sıfır bağımlılık ilkeleri [`docs/adr/README.md`](docs/adr/README.md) altında belgelenmiştir.
 
 ---
 

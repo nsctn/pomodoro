@@ -11,6 +11,7 @@
     <string name="action_skip">Next</string>
     <string name="theme_title">Themes &amp; Settings</string>
     <string name="section_themes">Theme Selection</string>
+    <string name="section_clock_style">Clock Style</string>
     <string name="section_presets">Duration Preset</string>
     <string name="section_sound">Completion Alert &amp; Volume</string>
     <string name="section_gestures">Rotation Gestures</string>
@@ -40,13 +41,6 @@
     <string name="preset_sprint_title">Quick Sprint</string>
     <string name="preset_sprint_subtitle">15 · 3 · 10 min</string>
 
-    <string name="theme_midnight_ink">Midnight Ink</string>
-    <string name="theme_linen_clay">Linen &amp; Clay</string>
-    <string name="theme_sage_calm">Sage Calm</string>
-    <string name="theme_nordic_dusk">Nordic Dusk</string>
-    <string name="theme_soft_lavender">Soft Lavender</string>
-    <string name="theme_pure_onyx">Pure Onyx</string>
-
     <string name="chime_zen">Zen Chime</string>
     <string name="chime_crystal">Crystal Bell</string>
     <string name="chime_bowl">Singing Bowl</string>
@@ -68,9 +62,17 @@
     <string name="sound_optional_header">CHIME &amp; VOLUME (OPTIONAL)</string>
     <string name="sound_volume_label">Volume Level</string>
     <string name="sound_preview_action">Preview</string>
+    <string name="sound_custom_pick">From Device · Choose audio file</string>
+    <string name="sound_custom_selected">Device · %1$s</string>
+    <string name="sound_custom_clear">Clear custom sound</string>
+    <string name="sound_custom_error">Could not play file, playing built-in chime</string>
+    <string name="sound_custom_fallback_name">Custom Audio</string>
     <string name="onboarding_perm_hint">Notification permission will be requested upfront so your focus session is never interrupted at the end.</string>
     <string name="onboarding_confirm">Save &amp; Continue</string>
     <string name="sound_save_action">Save Preference</string>
+    <string name="action_close">Close</string>
+    <string name="notif_done_channel_name">Session Completed</string>
+    <string name="notif_done_channel_desc">Alerts when a focus or break session finishes</string>
 
     <string name="action_info">About DoMateIs &amp; Pomodoro</string>
     <string name="info_dialog_title">What is DoMateIs?</string>
@@ -79,9 +81,12 @@
     <string name="info_section_how">HOW TO USE</string>
     <string name="info_step_1">1. Pick a single task and focus deeply for 25 minutes.</string>
     <string name="info_step_2">2. When the chime rings, take a 5-minute short break.</string>
-    <string name="info_step_3">3. After 4 focus sessions (4 dots), reward yourself with a 15-minute long break.</string>
+    <string name="info_step_3">3. After 4 focus sessions, reward yourself with a 15-minute long break.</string>
     <string name="info_section_tips">QUICK GESTURES</string>
-    <string name="info_tips_body">Place your phone face down on the table to auto-start focus, lift it up to pause, or flick your wrist left/right (while paused) to switch modes without interfering with landscape view.</string>
+    <string name="info_tips_body">Long-press the clock to open the live dial style wheel. Place your phone face down on the table to auto-start focus, lift it up to pause, or flick your wrist left/right (while paused) to switch modes.</string>
+    <string name="clock_overlay_hint">Tap clock or outside to apply</string>
+    <string name="clock_overlay_apply_desc">Apply selected clock style</string>
+    <string name="clock_style_tip">Tip · Long-press the clock to customize its style</string>
     <string name="info_section_privacy">PRIVACY &amp; OFFLINE</string>
     <string name="info_privacy_body">DoMateIs works 100% offline with zero third-party SDKs, zero ads, and zero personal data collection. Your theme and timer preferences stay strictly on your device.</string>
 </resources>

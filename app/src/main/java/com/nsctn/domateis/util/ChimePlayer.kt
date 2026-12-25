@@ -4,7 +4,11 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import android.media.MediaPlayer
+import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -16,50 +20,196 @@ import kotlin.math.exp
 import kotlin.math.sin
 
 /**
- * Harici ses dosyası veya kütüphane gerektirmeden 4 farklı huzurlu zil sesini sentezler.
- * PCM verileri ilk kullanımda hesaplanıp bellekte önbelleğe alınır.
+ * 4 dahili sentezlenmiş zil sesini ve kullanıcının cihazdan seçtiği özel ses dosyalarını
+ * harici kütüphane olmadan, güvenli zaman aşımı ve geri dönüş (fallback) korumasıyla çalar.
  */
 object ChimePlayer {
 
     private const val SAMPLE_RATE = 22050
+    private const val MAX_CUSTOM_ALARM_MS = 12_000L
+    private const val MAX_CUSTOM_PREVIEW_MS = 8_000L
+
     private val pcmCache = ConcurrentHashMap<ChimeSound, ShortArray>()
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     @Volatile
     private var activeTrack: AudioTrack? = null
+
+    @Volatile
+    private var activeMediaPlayer: MediaPlayer? = null
+
+    private var stopMediaRunnable: Runnable? = null
 
     fun playCompletionChime(
         context: Context,
         soundEnabled: Boolean,
         sound: ChimeSound = ChimeSound.ZEN_CHIME,
-        volumePercent: Int = PreferencesManager.DEFAULT_VOLUME
+        volumePercent: Int = PreferencesManager.DEFAULT_VOLUME,
+        customUri: String? = null,
+        onPlaybackFinished: (() -> Unit)? = null
     ) {
-        vibrateGently(context)
-        if (!soundEnabled) return
-        playSynthesized(sound, volumePercent)
+        val appContext = context.applicationContext
+        vibrateGently(appContext)
+        if (!soundEnabled) {
+            onPlaybackFinished?.invoke()
+            return
+        }
+
+        if (!customUri.isNullOrBlank()) {
+            playCustomAudio(
+                context = appContext,
+                uriString = customUri,
+                volumePercent = volumePercent,
+                maxDurationMs = MAX_CUSTOM_ALARM_MS,
+                onError = {
+                    playSynthesized(sound, volumePercent, onPlaybackFinished)
+                },
+                onFinished = onPlaybackFinished
+            )
+        } else {
+            playSynthesized(sound, volumePercent, onPlaybackFinished)
+        }
     }
 
     fun playPreview(sound: ChimeSound, volumePercent: Int) {
         stopPreview()
-        playSynthesized(sound, volumePercent)
+        playSynthesized(sound, volumePercent, onFinished = null)
+    }
+
+    fun playCustomPreview(
+        context: Context,
+        uriString: String,
+        volumePercent: Int,
+        onError: (() -> Unit)? = null
+    ) {
+        stopPreview()
+        playCustomAudio(
+            context = context.applicationContext,
+            uriString = uriString,
+            volumePercent = volumePercent,
+            maxDurationMs = MAX_CUSTOM_PREVIEW_MS,
+            onError = onError,
+            onFinished = null
+        )
     }
 
     fun vibratePreview(context: Context) {
         stopPreview()
-        vibrateGently(context)
+        vibrateGently(context.applicationContext)
     }
 
     fun stopPreview() {
-        val current = activeTrack ?: return
+        val currentTrack = activeTrack
         activeTrack = null
-        runCatching {
-            if (current.playState == AudioTrack.PLAYSTATE_PLAYING) {
-                current.stop()
+        if (currentTrack != null) {
+            runCatching {
+                if (currentTrack.playState == AudioTrack.PLAYSTATE_PLAYING) {
+                    currentTrack.stop()
+                }
+                currentTrack.release()
             }
-            current.release()
+        }
+
+        stopMediaRunnable?.let { mainHandler.removeCallbacks(it) }
+        stopMediaRunnable = null
+
+        val currentPlayer = activeMediaPlayer
+        activeMediaPlayer = null
+        if (currentPlayer != null) {
+            runCatching {
+                if (currentPlayer.isPlaying) {
+                    currentPlayer.stop()
+                }
+                currentPlayer.reset()
+                currentPlayer.release()
+            }
         }
     }
 
-    private fun playSynthesized(sound: ChimeSound, volumePercent: Int) {
+    private fun playCustomAudio(
+        context: Context,
+        uriString: String,
+        volumePercent: Int,
+        maxDurationMs: Long,
+        onError: (() -> Unit)?,
+        onFinished: (() -> Unit)?
+    ) {
+        val gain = volumePercent.coerceIn(PreferencesManager.MIN_VOLUME, PreferencesManager.MAX_VOLUME) / 100f
+        mainHandler.post {
+            stopPreview()
+            val player = MediaPlayer()
+            var finishedNotified = false
+
+            fun notifyDoneOnce() {
+                if (!finishedNotified) {
+                    finishedNotified = true
+                    onFinished?.invoke()
+                }
+            }
+
+            fun cleanupPlayer(target: MediaPlayer) {
+                stopMediaRunnable?.let { mainHandler.removeCallbacks(it) }
+                stopMediaRunnable = null
+                if (activeMediaPlayer === target) {
+                    activeMediaPlayer = null
+                }
+                runCatching {
+                    if (target.isPlaying) target.stop()
+                    target.reset()
+                    target.release()
+                }
+            }
+
+            runCatching {
+                val uri = Uri.parse(uriString)
+                player.setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build()
+                )
+                player.setDataSource(context, uri)
+                player.setVolume(gain, gain)
+
+                player.setOnPreparedListener { mp ->
+                    if (activeMediaPlayer !== mp) {
+                        cleanupPlayer(mp)
+                        return@setOnPreparedListener
+                    }
+                    mp.start()
+                    val timeoutRunnable = Runnable {
+                        cleanupPlayer(mp)
+                        notifyDoneOnce()
+                    }
+                    stopMediaRunnable = timeoutRunnable
+                    mainHandler.postDelayed(timeoutRunnable, maxDurationMs)
+                }
+
+                player.setOnCompletionListener { mp ->
+                    cleanupPlayer(mp)
+                    notifyDoneOnce()
+                }
+
+                player.setOnErrorListener { mp, _, _ ->
+                    cleanupPlayer(mp)
+                    onError?.invoke() ?: notifyDoneOnce()
+                    true
+                }
+
+                activeMediaPlayer = player
+                player.prepareAsync()
+            }.onFailure {
+                cleanupPlayer(player)
+                onError?.invoke() ?: notifyDoneOnce()
+            }
+        }
+    }
+
+    private fun playSynthesized(
+        sound: ChimeSound,
+        volumePercent: Int,
+        onFinished: (() -> Unit)?
+    ) {
         val gain = (volumePercent.coerceIn(PreferencesManager.MIN_VOLUME, PreferencesManager.MAX_VOLUME) / 100f)
 
         thread(name = "domateis-chime", isDaemon = true) {
@@ -107,6 +257,9 @@ object ChimePlayer {
                     }
                     trackToClean.release()
                 }
+            }
+            if (onFinished != null) {
+                mainHandler.post { onFinished.invoke() }
             }
         }
     }

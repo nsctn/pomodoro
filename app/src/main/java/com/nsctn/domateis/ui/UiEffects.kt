@@ -1,0 +1,201 @@
+package com.nsctn.domateis.ui
+
+import android.annotation.SuppressLint
+import android.app.Dialog
+import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.view.Window
+import android.view.animation.DecelerateInterpolator
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import com.nsctn.domateis.model.AppTheme
+import kotlin.math.max
+
+/**
+ * Sade, tutarlı ve dokunsal (tactile) arayüz etkileşimleri ile ortak Bottom Sheet yardımcıları.
+ */
+object UiEffects {
+
+    fun rippleColor(theme: AppTheme): Int =
+        if (theme.isLight) Color.argb(26, 0, 0, 0) else Color.argb(38, 255, 255, 255)
+
+    fun roundedRipple(
+        fillColor: Int,
+        cornerRadiusPx: Float,
+        rippleColor: Int,
+        strokeWidthPx: Int = 0,
+        strokeColor: Int = Color.TRANSPARENT
+    ): Drawable {
+        val content = GradientDrawable().apply {
+            setColor(fillColor)
+            cornerRadius = cornerRadiusPx
+            if (strokeWidthPx > 0) {
+                setStroke(strokeWidthPx, strokeColor)
+            }
+        }
+        val mask = GradientDrawable().apply {
+            setColor(Color.WHITE)
+            cornerRadius = cornerRadiusPx
+        }
+        return RippleDrawable(ColorStateList.valueOf(rippleColor), content, mask)
+    }
+
+    fun circleRipple(
+        fillColor: Int,
+        rippleColor: Int,
+        strokeWidthPx: Int = 0,
+        strokeColor: Int = Color.TRANSPARENT
+    ): Drawable {
+        val content = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(fillColor)
+            if (strokeWidthPx > 0) {
+                setStroke(strokeWidthPx, strokeColor)
+            }
+        }
+        val mask = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(Color.WHITE)
+        }
+        return RippleDrawable(ColorStateList.valueOf(rippleColor), content, mask)
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    fun attachPressScale(view: View, pressedScale: Float = 0.95f) {
+        view.setOnTouchListener { v, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    v.animate().cancel()
+                    v.animate()
+                        .scaleX(pressedScale)
+                        .scaleY(pressedScale)
+                        .setDuration(90L)
+                        .setInterpolator(DecelerateInterpolator())
+                        .start()
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    v.animate().cancel()
+                    v.animate()
+                        .scaleX(1f)
+                        .scaleY(1f)
+                        .setDuration(140L)
+                        .setInterpolator(DecelerateInterpolator())
+                        .start()
+                }
+            }
+            false
+        }
+    }
+
+    fun hairlineDivider(context: Context, theme: AppTheme, verticalMarginDp: Int = 12): View {
+        val d = context.resources.displayMetrics.density
+        val dividerColor = Color.argb(
+            if (theme.isLight) 120 else 160,
+            Color.red(theme.surfaceElevated),
+            Color.green(theme.surfaceElevated),
+            Color.blue(theme.surfaceElevated)
+        )
+        return View(context).apply {
+            setBackgroundColor(dividerColor)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                max(1, (0.8f * d).toInt())
+            ).apply {
+                val m = (verticalMarginDp * d).toInt()
+                setMargins(0, m, 0, m)
+            }
+        }
+    }
+
+    fun createSheetDialog(
+        context: Context,
+        theme: AppTheme,
+        canceledOnTouchOutside: Boolean = true
+    ): Pair<Dialog, LinearLayout> {
+        val dialog = Dialog(context)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        dialog.window?.apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            setDimAmount(0.46f)
+        }
+        dialog.setCanceledOnTouchOutside(canceledOnTouchOutside)
+
+        val d = context.resources.displayMetrics.density
+        fun dp(v: Int): Int = (v * d).toInt()
+
+        val sheetRadius = 28f * d
+        val sheetBg = GradientDrawable().apply {
+            setColor(theme.surface)
+            cornerRadii = floatArrayOf(
+                sheetRadius, sheetRadius,
+                sheetRadius, sheetRadius,
+                0f, 0f,
+                0f, 0f
+            )
+            setStroke(max(1, dp(1)), theme.surfaceElevated)
+        }
+
+        val sheetContainer = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            background = sheetBg
+            setPadding(dp(22), dp(10), dp(22), dp(22))
+        }
+
+        // Üst sürükleme çubuğu (Bottom Sheet göstergesi)
+        val handle = View(context).apply {
+            background = GradientDrawable().apply {
+                setColor(theme.surfaceElevated)
+                cornerRadius = 999f * d
+            }
+        }
+        sheetContainer.addView(handle, LinearLayout.LayoutParams(dp(38), dp(4)).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            bottomMargin = dp(14)
+        })
+
+        val scroll = ScrollView(context).apply {
+            isVerticalScrollBarEnabled = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            addView(
+                sheetContainer,
+                ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+            )
+        }
+
+        dialog.setContentView(scroll)
+
+        val screenWidth = context.resources.displayMetrics.widthPixels
+        val maxSheetWidth = dp(480)
+        val targetWidth = if (screenWidth > maxSheetWidth) maxSheetWidth else ViewGroup.LayoutParams.MATCH_PARENT
+
+        dialog.window?.apply {
+            setLayout(targetWidth, ViewGroup.LayoutParams.WRAP_CONTENT)
+            setGravity(Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL)
+        }
+
+        sheetContainer.translationY = 48f * d
+        sheetContainer.alpha = 0f
+        sheetContainer.post {
+            sheetContainer.animate()
+                .translationY(0f)
+                .alpha(1f)
+                .setDuration(220L)
+                .setInterpolator(DecelerateInterpolator())
+                .start()
+        }
+
+        return dialog to sheetContainer
+    }
+}
