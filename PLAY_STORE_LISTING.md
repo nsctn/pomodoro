@@ -127,6 +127,20 @@ PERFECT FOR
 
 ## 4. Sürüm Notları
 
+### `v1.2.2` (`versionCode = 6`)
+
+**Türkçe (`tr-TR`):**
+```text
+• Ekran Döndürme İyileştirmesi: Ayarlar, Ses ve Hakkında alt panelleri yatay ve dikey ekran geçişlerinde taşma veya kırpılma olmadan ekrana tam uyum sağlar.
+• Erişilebilir Ses Kaydırıcısı: Bildirim ses seviyesi kaydırıcısının dokunma alanı büyütüldü ve tüm açık/koyu temalarda kanal kontrastı netleştirildi.
+```
+
+**English (`en-US`):**
+```text
+• Rotation Polish: Settings, Sound, and About bottom sheets now adapt cleanly between portrait and landscape orientations without clipping or over-stretching.
+• Accessible Volume Slider: Expanded the volume slider touch target to 48dp and improved track contrast across all light and dark themes.
+```
+
 ### `v1.2.1` (`versionCode = 5`)
 
 **Türkçe (`tr-TR`):**
@@ -207,7 +221,7 @@ Based on closed testing feedback and our testing observations, we made the follo
 
 ### 9) How did you decide that your app is ready for production?
 ```text
-We verified that all core user journeys—foreground timer execution during screen-off/background states, notification Pause/Reset actions, POST_NOTIFICATIONS handling, portrait/landscape adaptability, sensor gestures, and custom audio playback—remained stable with zero crashes or ANRs throughout the 14-day closed test. After implementing the tester-requested Share and Rate shortcuts in our latest release (v1.2.1) and refining the store listing, all quality and policy checks were satisfied.
+We verified that all core user journeys—foreground timer execution during screen-off/background states, notification Pause/Reset actions, POST_NOTIFICATIONS handling, portrait/landscape adaptability, sensor gestures, and custom audio playback—remained stable with zero crashes or ANRs throughout the 14-day closed test. After implementing the tester-requested Share and Rate shortcuts along with rotation and slider accessibility refinements in our latest release (v1.2.2) and updating the store listing, all automated and manual quality checks passed.
 ```
 
 ### 10) What did you do differently this time? *(Yalnızca daha önce red aldıysanız sorulur; ilk başvuruda çıkmayabilir)*
