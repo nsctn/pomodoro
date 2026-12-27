@@ -18,6 +18,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import android.view.animation.DecelerateInterpolator
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -172,8 +173,8 @@ object UiEffects {
             val maxSheetWidthPx = (480f * dm.density).toInt()
             val screenWidthDp = config?.screenWidthDp ?: context.resources.configuration.screenWidthDp
             val isWiderThanMax = if (
-                screenWidthDp != Configuration.SCREEN_WIDTH_DP_UNDEFINED &&
-                screenWidthDp > 0
+                (screenWidthDp != Configuration.SCREEN_WIDTH_DP_UNDEFINED) &&
+                (screenWidthDp > 0)
             ) {
                 screenWidthDp > 480
             } else {
@@ -187,16 +188,40 @@ object UiEffects {
             }
         }
 
+        val decorLayoutListener = View.OnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
+            if ((right - left) != (oldRight - oldLeft)) {
+                dialog.window?.decorView?.post { applySheetWindowWidth() }
+            }
+        }
+
         val scroll = object : ScrollView(context) {
             override fun onAttachedToWindow() {
                 super.onAttachedToWindow()
+                dialog.window?.decorView?.addOnLayoutChangeListener(decorLayoutListener)
                 applySheetWindowWidth()
+            }
+
+            override fun onDetachedFromWindow() {
+                dialog.window?.decorView?.removeOnLayoutChangeListener(decorLayoutListener)
+                super.onDetachedFromWindow()
             }
 
             override fun onConfigurationChanged(newConfig: Configuration) {
                 super.onConfigurationChanged(newConfig)
                 applySheetWindowWidth(newConfig)
                 post { applySheetWindowWidth() }
+            }
+
+            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                val maxWidthPx = (480f * resources.displayMetrics.density).toInt()
+                val specWidth = MeasureSpec.getSize(widthMeasureSpec)
+                val specMode = MeasureSpec.getMode(widthMeasureSpec)
+                val cappedSpec = if (specMode != MeasureSpec.UNSPECIFIED && specWidth > maxWidthPx) {
+                    MeasureSpec.makeMeasureSpec(maxWidthPx, MeasureSpec.EXACTLY)
+                } else {
+                    widthMeasureSpec
+                }
+                super.onMeasure(cappedSpec, heightMeasureSpec)
             }
         }.apply {
             isVerticalScrollBarEnabled = false
@@ -210,7 +235,14 @@ object UiEffects {
             )
         }
 
-        dialog.setContentView(scroll)
+        dialog.setContentView(
+            scroll,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.CENTER_HORIZONTAL
+            )
+        )
 
         dialog.window?.setGravity(Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL)
         applySheetWindowWidth()

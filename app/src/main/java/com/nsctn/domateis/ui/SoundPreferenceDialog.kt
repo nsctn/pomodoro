@@ -2,10 +2,11 @@ package com.nsctn.domateis.ui
 
 import android.app.Dialog
 import android.content.Context
-import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.ClipDrawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
@@ -404,15 +405,52 @@ object SoundPreferenceDialog {
         ))
 
         val seekMax = PreferencesManager.MAX_VOLUME - PreferencesManager.MIN_VOLUME
+        val trackHeight = dp(5)
+        val trackBgColor = Color.argb(
+            if (theme.isLight) 128 else 140,
+            Color.red(theme.textSecondary),
+            Color.green(theme.textSecondary),
+            Color.blue(theme.textSecondary)
+        )
+        val bgTrack = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = trackHeight / 2f
+            setColor(trackBgColor)
+        }
+        val fillTrack = ClipDrawable(
+            GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = trackHeight / 2f
+                setColor(theme.focusAccent)
+            },
+            Gravity.START,
+            ClipDrawable.HORIZONTAL
+        )
+        val sliderTrackDrawable = LayerDrawable(arrayOf(bgTrack, fillTrack)).apply {
+            setId(0, android.R.id.background)
+            setId(1, android.R.id.progress)
+            setLayerHeight(0, trackHeight)
+            setLayerGravity(0, Gravity.CENTER_VERTICAL)
+            setLayerHeight(1, trackHeight)
+            setLayerGravity(1, Gravity.CENTER_VERTICAL)
+        }
+        val sliderThumb = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setSize(dp(18), dp(18))
+            setColor(theme.focusAccent)
+            setStroke(dp(2), theme.surface)
+        }
+
         val volumeSeekBar = SeekBar(context).apply {
             max = seekMax
-            progress = (selectedVolume - PreferencesManager.MIN_VOLUME).coerceIn(0, seekMax)
             minimumHeight = dp(48)
             contentDescription = context.getString(R.string.sound_volume_label)
-            progressTintList = ColorStateList.valueOf(theme.focusAccent)
-            thumbTintList = ColorStateList.valueOf(theme.focusAccent)
-            progressBackgroundTintList = ColorStateList.valueOf(theme.surfaceElevated)
-            setPadding(dp(8), dp(14), dp(8), dp(14))
+            splitTrack = false
+            progressDrawable = sliderTrackDrawable
+            thumb = sliderThumb
+            thumbOffset = dp(9)
+            progress = (selectedVolume - PreferencesManager.MIN_VOLUME).coerceIn(0, seekMax)
+            setPadding(dp(12), dp(14), dp(12), dp(14))
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                     selectedVolume = (PreferencesManager.MIN_VOLUME + progress)
