@@ -89,4 +89,14 @@
     <string name="clock_style_tip">İpucu · Saat stilini değiştirmek için saate uzun basın</string>
     <string name="info_section_privacy">GİZLİLİK VE ÇEVRİMDIŞI</string>
     <string name="info_privacy_body">DoMateIs %100 çevrimdışı çalışır; reklam, izleyici (tracker) veya üçüncü parti kütüphane içermez ve hiçbir kişisel veri toplamaz. Tüm tercihleriniz yalnızca cihazınızda saklanır.</string>
+
+    <string name="section_support">Paylaş ve Destekle</string>
+    <string name="action_share_app">Paylaş</string>
+    <string name="action_rate_app">Puanla</string>
+    <string name="action_share_app_desc">DoMateIs uygulamasını paylaş</string>
+    <string name="action_rate_app_desc">DoMateIs uygulamasını Google Play\'de puanla</string>
+    <string name="share_app_chooser_title">DoMateIs\'i Paylaş</string>
+    <string name="share_app_subject">DoMateIs — Sade Pomodoro Odak Sayacı</string>
+    <string name="share_app_text">Reklamsız, sade ve %%100 çevrimdışı Pomodoro odaklanma sayacı DoMateIs\'i dene:\n%1$s</string>
+    <string name="store_open_error">Google Play açılamadı</string>
 </resources>

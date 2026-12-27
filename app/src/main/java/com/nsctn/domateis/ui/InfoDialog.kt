@@ -10,6 +10,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.nsctn.domateis.R
 import com.nsctn.domateis.model.AppTheme
+import com.nsctn.domateis.util.StoreActionHelper
 
 /**
  * DoMateIs isminin kökenini, Pomodoro tekniğinin kısa tarihçesini,
@@ -88,6 +89,41 @@ object InfoDialog {
         // 4. Gizlilik & Çevrimdışı Çalışma
         root.addView(sectionLabel(context, context.getString(R.string.info_section_privacy), theme, 0))
         root.addView(bodyText(context, context.getString(R.string.info_privacy_body), theme.textSecondary))
+
+        root.addView(UiEffects.hairlineDivider(context, theme, verticalMarginDp = 14))
+
+        // 5. Paylaş & Google Play'de Puanla
+        val supportRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+        }
+        val sharePill = UiEffects.createActionPill(
+            context = context,
+            theme = theme,
+            iconResId = R.drawable.ic_share,
+            label = context.getString(R.string.action_share_app),
+            accessibilityLabel = context.getString(R.string.action_share_app_desc)
+        ) {
+            StoreActionHelper.shareApp(context)
+        }
+        val ratePill = UiEffects.createActionPill(
+            context = context,
+            theme = theme,
+            iconResId = R.drawable.ic_star,
+            label = context.getString(R.string.action_rate_app),
+            accessibilityLabel = context.getString(R.string.action_rate_app_desc)
+        ) {
+            StoreActionHelper.openStoreRating(context)
+        }
+        supportRow.addView(sharePill, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+            marginEnd = dp(5)
+        })
+        supportRow.addView(ratePill, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+            marginStart = dp(5)
+        })
+        root.addView(supportRow, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
 
         // Kapat butonu (ThemePickerDialog ile tutarlı sakin stil)
         val closeAction = TextView(context).apply {

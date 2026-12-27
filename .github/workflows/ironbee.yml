@@ -92,4 +92,6 @@ jobs:
 
             4. Settings, Modals & Rotation
                - Palette sheet switches 6 themes and 4 clock styles live without closing; presets adjust durations.
-               - Info sheet opens/closes cleanly; landscape keeps countdown unclipped; zero logcat crashes/StrictMode errors.
+               - Bottom of Palette sheet shows "Share App" and "Rate App" pills (>= 48dp); tapping "Share App" opens Android system share sheet without crashing and Back returns cleanly.
+               - Info sheet opens cleanly and also shows "Share App" and "Rate App" pills at the bottom; tapping "Rate App" opens Play Store or browser fallback safely without crashing and Back returns cleanly.
+               - Landscape keeps countdown unclipped; zero logcat crashes/StrictMode errors.

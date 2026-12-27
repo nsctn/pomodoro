@@ -16,6 +16,7 @@ import com.nsctn.domateis.model.AppTheme
 import com.nsctn.domateis.model.ClockFaceSpec
 import com.nsctn.domateis.model.ClockShape
 import com.nsctn.domateis.model.DurationPreset
+import com.nsctn.domateis.util.StoreActionHelper
 
 /**
  * Canlı tema ve saat kadranı önizlemeli, süre profilli, ses özeti ve hareket ayarlı sade Bottom Sheet.
@@ -396,6 +397,43 @@ object ThemePickerDialog {
             }
 
             root.addView(gestureCard, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ))
+
+            root.addView(UiEffects.hairlineDivider(context, activeTheme, verticalMarginDp = 12))
+
+            // 6. Paylaş ve Destekle bölümü
+            root.addView(sectionLabel(context, context.getString(R.string.section_support), activeTheme, 0))
+
+            val supportRow = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+            }
+            val sharePill = UiEffects.createActionPill(
+                context = context,
+                theme = activeTheme,
+                iconResId = R.drawable.ic_share,
+                label = context.getString(R.string.action_share_app),
+                accessibilityLabel = context.getString(R.string.action_share_app_desc)
+            ) {
+                StoreActionHelper.shareApp(context)
+            }
+            val ratePill = UiEffects.createActionPill(
+                context = context,
+                theme = activeTheme,
+                iconResId = R.drawable.ic_star,
+                label = context.getString(R.string.action_rate_app),
+                accessibilityLabel = context.getString(R.string.action_rate_app_desc)
+            ) {
+                StoreActionHelper.openStoreRating(context)
+            }
+            supportRow.addView(sharePill, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginEnd = dp(5)
+            })
+            supportRow.addView(ratePill, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginStart = dp(5)
+            })
+            root.addView(supportRow, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ))

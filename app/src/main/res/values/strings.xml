@@ -89,4 +89,14 @@
     <string name="clock_style_tip">Tip · Long-press the clock to customize its style</string>
     <string name="info_section_privacy">PRIVACY &amp; OFFLINE</string>
     <string name="info_privacy_body">DoMateIs works 100% offline with zero third-party SDKs, zero ads, and zero personal data collection. Your theme and timer preferences stay strictly on your device.</string>
+
+    <string name="section_support">Share &amp; Feedback</string>
+    <string name="action_share_app">Share App</string>
+    <string name="action_rate_app">Rate App</string>
+    <string name="action_share_app_desc">Share DoMateIs with friends</string>
+    <string name="action_rate_app_desc">Rate DoMateIs on Google Play</string>
+    <string name="share_app_chooser_title">Share DoMateIs</string>
+    <string name="share_app_subject">DoMateIs — Minimal Pomodoro Focus Timer</string>
+    <string name="share_app_text">Try DoMateIs — a calm, ad-free, 100%% offline Pomodoro focus timer:\n%1$s</string>
+    <string name="store_open_error">Could not open Google Play Store</string>
 </resources>

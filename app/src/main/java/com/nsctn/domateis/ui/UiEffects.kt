@@ -5,18 +5,22 @@ import android.app.Dialog
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import android.view.animation.DecelerateInterpolator
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.TextView
 import com.nsctn.domateis.model.AppTheme
 import kotlin.math.max
 
@@ -197,5 +201,70 @@ object UiEffects {
         }
 
         return dialog to sheetContainer
+    }
+
+    /**
+     * İkon + etiket içeren, minimum 48dp dokunma alanlı sakin aksiyon düğmesi oluşturur.
+     */
+    fun createActionPill(
+        context: Context,
+        theme: AppTheme,
+        iconResId: Int,
+        label: String,
+        accessibilityLabel: String,
+        onClick: () -> Unit
+    ): LinearLayout {
+        val d = context.resources.displayMetrics.density
+        fun dp(v: Int): Int = (v * d).toInt()
+        val ripple = rippleColor(theme)
+
+        val borderColor = Color.argb(
+            if (theme.isLight) 110 else 150,
+            Color.red(theme.surfaceElevated),
+            Color.green(theme.surfaceElevated),
+            Color.blue(theme.surfaceElevated)
+        )
+
+        return LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            minimumHeight = dp(48)
+            isClickable = true
+            isFocusable = true
+            contentDescription = accessibilityLabel
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+            background = roundedRipple(
+                fillColor = Color.TRANSPARENT,
+                cornerRadiusPx = 14f * d,
+                rippleColor = ripple,
+                strokeWidthPx = max(1, dp(1)),
+                strokeColor = borderColor
+            )
+            attachPressScale(this, 0.96f)
+
+            val iconView = ImageView(context).apply {
+                setImageResource(iconResId)
+                setColorFilter(theme.focusAccent)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+            addView(iconView, LinearLayout.LayoutParams(dp(18), dp(18)).apply {
+                marginEnd = dp(8)
+            })
+
+            addView(TextView(context).apply {
+                text = label
+                textSize = 13.5f
+                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                setTextColor(theme.textPrimary)
+                maxLines = 1
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            })
+
+            setOnClickListener {
+                it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                onClick()
+            }
+        }
     }
 }
