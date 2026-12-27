@@ -1,12 +1,12 @@
 # Mimari Karar Kayıtları (ADR)
 
-Bu klasör, **DoMateIs** uygulamasının uzun vadeli tasarım ve mühendislik şiarını tanımlar. Yeni bir özellik eklenirken veya mevcut kod yeniden düzenlenirken aşağıdaki kararlar referans alınır.
+Bu klasör, **DoMateIs** uygulamasının (`android/` ve `ios/` monorepo) uzun vadeli tasarım ve mühendislik şiarını tanımlar. Yeni bir özellik eklenirken veya mevcut kod yeniden düzenlenirken her iki platformda da aşağıdaki kararlar referans alınır.
 
 ## Temel İlkelerimiz
 - **Sadelik (KISS):** Gereksiz soyutlama, görsel kalabalık ve aşırılıktan kaçın.
-- **Sıfır Harici Bağımlılık:** Yalnızca saf Android SDK ve Kotlin standart kütüphanesi kullan; internet izni veya üçüncü parti SDK ekleme.
-- **SOLID Sınırları:** Her sınıfın tek bir sorumluluğu olsun; yeni tema ve saat stilleri koda dokunmadan konfigürasyon dosyalarıyla eklenebilsin (OCP).
-- **Konfigürasyon Tabanlı Standart:** Hem renk paletleri hem de saat kadranının şekli/geometrisi açık bir şema ile `app/src/main/assets/config/` altından yönetilir.
+- **Sıfır Harici Bağımlılık:** Android'de yalnızca saf Android SDK + Kotlin; iOS'ta yalnızca saf Apple SDK çerçeveleri + Swift kullan. İnternet izni veya üçüncü parti SDK ekleme.
+- **SOLID Sınırları:** Her sınıfın/türün tek bir sorumluluğu olsun; yeni tema ve saat stilleri koda dokunmadan paylaşılan konfigürasyon dosyalarıyla eklenebilsin (OCP).
+- **Tek Kaynak Konfigürasyon Standardı:** Hem renk paletleri hem de saat kadranının şekli/geometrisi açık bir şema ile `shared/config/` altından yönetilir ve iki platformun paketine doğrudan gömülür.
 
 ## Karar Listesi
 

@@ -17,7 +17,7 @@ mcpServers:
       args: ["-y","@ironbee-ai/devtools@0.63.0"]
       env:
         PLATFORM: "compose"
-        COMPOSE_PLATFORMS: "android"
+        COMPOSE_PLATFORMS: "android,ios"
         TOOL_INPUT_METADATA_ENABLE: "true"
         TOOL_INPUT_EXTRAS_ENABLE: "true"
         SCENARIOS_DIR: ".ironbee/scenarios"
@@ -663,12 +663,64 @@ and use exactly what it prints.
 <!--/IRONBEE:PLATFORM:android-->
 
 <!--IRONBEE:PLATFORM:ios-->
-<!-- iOS mobile verification is OFF for this project.
-     - To verify iOS app changes by driving the app in the iOS Simulator (UI
-       interactions, screenshots, logs; macOS with Xcode only): run
-       `ironbee ios enable`. This file will be auto-updated with the
-       ios-cycle guidance.
-     - When OFF, do NOT invoke any `idt_*` tools voluntarily. -->
+### iOS platform (enabled)
+- **Use for**: iOS app scenarios in the iOS Simulator (macOS with Xcode only).
+- Scenario **scripts** call ios tools via `callTool('<bare-tool>', {...})` — discover the
+  available `idt_*` tool names (device / interaction / content / a11y / alert / o11y / settings)
+  from your connected MCP tool schemas; don't guess.
+
+**What to test & how — capture the SAME evidence the verifier would** (a scenario runs FOR
+verification, so its script must collect what the ios cycle collects). In the script:
+1. **Connect + launch** — `idt_device_connect` (list simulators with `idt_device_list-targets`;
+   pass `deviceName` when none or several are booted), then `idt_device_launch-app` with the
+   bundle id. The app must already be built and installed in the simulator: a `setup` section is
+   the place to build and `xcrun simctl install` it.
+2. Pick an **evidence path** for the changed code area:
+   - **Device-evidence path** — drive the UI to exercise the change (`idt_interaction_tap` /
+     `idt_interaction_input-text` / `idt_interaction_scroll` / `idt_interaction_back`; target
+     elements by `identifier` / `label` / `text` selectors, which survive between runs — a `ref`
+     does NOT, it is reassigned on every snapshot; do NOT hand-parse the snapshot TEXT with regex),
+     then capture **BOTH**: a screenshot (`idt_content_take-screenshot`
+     **with `returnOutput: true`** — put the returned `filePath` in your result; the verifier `Read`s
+     that file to judge the pixels. **Do NOT set `includeBase64`** — a nested scenario screenshot isn't
+     surfaced as an inline image and base64 only bloats the result) **AND** a UI snapshot
+     (`idt_a11y_take-ui-snapshot`, `returnOutput: true` — its tree of labels / values is what the
+     verifier reads). Both are MANDATORY (visual + structural, like the browser screenshot + aria pair).
+   - **Log-evidence path** — `idt_o11y_log-read` / `idt_o11y_log-follow` (with `returnOutput: true`);
+     confirm expected lines appear AND no fault / error from the app. Only `Logger` / `os_log` /
+     `NSLog` output is in that log, not `print`.
+
+Coordinates are POINTS, not screenshot pixels. There is no BACK key: `idt_interaction_back`. A
+system prompt is not in the app's UI tree: `idt_alert_get`, then `idt_alert_accept` /
+`idt_alert_dismiss` (or set the permission up front with `idt_settings_set-permission`).
+
+`return` the evidence — UI-snapshot tree, log lines, the screenshot `filePath`s — **plus explicit
+pass/fail assertions**. That returned result is what `/ironbee-run-scenario <name>` reads to judge
+functional + structural (from the tree) and **visual** (by `Read`ing the returned screenshot files).
+**the `idt_*` (ios) platform is iOS-only, and macOS-only.**
+
+**Fewer steps.** In a script, wait with `idt_sync_wait-for` (a locator + `state: present` / `absent` / `stable`, default 10 s) instead of fixed sleeps or snapshot loops; `idt_interaction_scroll` with `until: { … }` scrolls to an element; `idt_interaction_tap` with `count` taps repeatedly; `idt_interaction_drag` / `idt_interaction_pinch` / `idt_interaction_multi-finger-tap` cover gestures. `idt_content_compare-screenshots` compares a screenshot with a baseline file (answers `changedRatio`; `threshold` is the per-pixel colour tolerance) — an `assert` on its answer is a visual regression check.
+
+**Steps, `assert`, and cached `llm-action` scripts.** A scenario may be one `script` or an ordered
+`steps` list (`script` / `command` / `llm-action` / `include`). A `script` step's `code`, and the
+cache script you author when a run pauses on an `llm-action`, run in the SAME sandbox — with two
+extra bindings beyond `args`/`callTool`: the shared mutable **`ctx`** (data handed between steps)
+and **`assert`** (`equals` / `notEquals` / `contains` / `matches` / `exists` / `truthy` / `gte` /
+`lte` / `fail`, each also as `assert.soft.*` — soft records a failure and keeps going, so a
+soft-fail run is NOT a clean pass):
+
+```js
+await callTool('idt_device_connect', {});
+await callTool('idt_device_launch-app', { bundleId: args.bundleId });
+await callTool('idt_interaction_tap', { label: 'Checkout' });
+const found = await callTool('idt_a11y_find-element', { text: 'Order placed' }, true);
+assert.truthy(found.count > 0, 'the confirmation is on screen');
+```
+
+**Name mapping (mandatory when you author a cache script).** You invoke the tool as
+`mcp__ironbee-devtools__idt_device_connect`; `callTool` takes the BARE name `idt_device_connect` — strip the
+`mcp__<server>__` / `MCP:` wrapper. When unsure, run `ironbee scenario tool-name <the wire name>`
+and use exactly what it prints.
 <!--/IRONBEE:PLATFORM:ios-->
 
 <!--IRONBEE:PLATFORM:terminal-->

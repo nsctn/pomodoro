@@ -16,7 +16,7 @@ mcpServers:
       args: ["-y","@ironbee-ai/devtools@0.63.0"]
       env:
         PLATFORM: "compose"
-        COMPOSE_PLATFORMS: "android"
+        COMPOSE_PLATFORMS: "android,ios"
         TOOL_INPUT_METADATA_ENABLE: "true"
         TOOL_INPUT_EXTRAS_ENABLE: "true"
         SCENARIOS_DIR: ".ironbee/scenarios"
@@ -405,12 +405,96 @@ For a multi-cycle `pass`, ALL active cycles' pass criteria must hold.
 <!--/IRONBEE:PLATFORM:android-->
 
 <!--IRONBEE:PLATFORM:ios-->
-<!-- iOS mobile verification is OFF for this project.
-     - To verify iOS app changes by driving the app in the iOS Simulator (UI
-       interactions, screenshots, logs; macOS with Xcode only): run
-       `ironbee ios enable`. This file will be auto-updated with the
-       ios-cycle guidance.
-     - When OFF, do NOT invoke any `idt_*` tools voluntarily. -->
+<!-- iOS mobile verification is ENABLED for this project. The Stop hook
+     enforces an ios cycle whenever an edited file matches
+     `ios.verifyPatterns`. It only ever activates on macOS: the iOS Simulator
+     does not exist elsewhere. -->
+
+## ⚠️ CRITICAL: when NOT to use the iOS tools
+
+**The `idt_*` tools are ONLY for iOS apps** (native Swift / Objective-C, or React Native / Expo / Flutter with an iOS target), driven in the **iOS Simulator on macOS with Xcode**. Do **NOT** call them for a project without an iOS target.
+
+**How to tell whether the project targets iOS:**
+- an `ios/` directory at the project root (React Native, Expo, Flutter)
+- an `.xcodeproj` / `.xcworkspace`, or a `project.yml` for XcodeGen
+- Swift sources with `@main` / `UIApplicationDelegate`, an `Info.plist`
+
+If you see only `android/`, `web/`, or no mobile directories — the project does NOT target iOS. Do NOT call any `idt_*` tools.
+
+**Misconfiguration recovery.** If this cycle activated but the project isn't an iOS project, the operator enabled the ios cycle by mistake. The Stop hook will keep blocking with `incomplete_tools` until `maxRetries` is exhausted. Don't attempt a connection. Stop and tell the user clearly: the project does not target iOS; ask them to run `ironbee ios disable` to unblock the gate.
+
+## What is different from the browser and from Android
+
+- **No simulator on this Mac?** Connect creates a missing one by itself (`simulatorCreated: true`; pass `deviceName` with a model name such as "iPhone Air" to get that model). When connect says no iOS runtime is installed, or that Xcode is missing, do NOT try to install anything: stop and tell the user to run `ironbee ios setup` (it asks before the several-GB download). Without a simulator this cycle cannot be verified; report it as such instead of passing it.
+- **Coordinates are POINTS**, not pixels. UI-snapshot bounds and tap coordinates share one space. A screenshot is 2x or 3x larger: divide a pixel position by the screenshot's `pointScale` before tapping it.
+- **There is no BACK key.** Go back with `mcp__ironbee-devtools__idt_interaction_back` (taps the navigation bar's back button, else swipes from the left edge). A sheet is closed with its own button.
+- **System prompts are not in the app's UI tree** (permission prompts, "Open in <app>?"). When a tap seems to do nothing, check `mcp__ironbee-devtools__idt_alert_get`, then `mcp__ironbee-devtools__idt_alert_accept` / `mcp__ironbee-devtools__idt_alert_dismiss`. Accept and dismiss go by the buttons' wording (Allow / OK / Cancel / Don't Allow, also in Turkish); when the wording is not a known one ("Delete", "Remove") nothing is pressed and the answer lists the buttons — call again with `button` set to the label you mean. To skip a permission prompt altogether, set the permission first with `mcp__ironbee-devtools__idt_settings_set-permission` — except **Photos**: a grant there may not reach the app (iOS 18+ keeps its own access level), so for a flow that saves to or reads Photos, `reset` it and accept the app's own prompt instead. Do not revoke and grant Photos to "test" it: that leaves the app without full access.
+- **A sheet drawn by iOS itself** (calendar event editor, web sign-in, photo picker) is in the UI tree like the app's own screens: snapshot it, tap and type by `identifier` / `label`. The first keyboard in such a sheet takes a few seconds to come up. Only if a sheet's elements are missing from the snapshot, take a screenshot, read positions off it (divide by `pointScale`), and tap those points.
+- **A simulator that folds (iPhone Duo).** Connect and `mcp__ironbee-devtools__idt_device_status` then list `screens`: `LCD` (the small outer one) and `LCD-1` (the large inner one), with which is lit. `mcp__ironbee-devtools__idt_device_set-posture` folds and unfolds it (`closed`, `half-open`, `open`) and answers the posture, the lit screen and its size; taps, snapshots, screenshots and the recording follow the lit screen by themselves. A fold moves the app to the other screen in another layout, so every ref from before is gone: take a new UI snapshot. When the change touches layout, check the screen in BOTH postures (closed and open). A shut one does not turn: `mcp__ironbee-devtools__idt_device_set-orientation` works while it is open. On a simulator with one screen `mcp__ironbee-devtools__idt_device_set-posture` fails and says so; do not call it there.
+- **Elements under the tab bar or the keyboard get no ref.** Target them by selector (`identifier` / `label` / `text`) instead: a selector waits up to 3 s for its element and scrolls an off-screen one into reach before tapping. `settings_set-permission` launches the app again when iOS ends it (`relaunched: true`), and a second `content_start-recording` keeps the running recording.
+
+## iOS flow
+
+> **Recording (only when `recording.enable` is on in config):** connect first (step 1, `mcp__ironbee-devtools__idt_device_connect`, is allowed before recording: the ios recording cannot start without a device), then call `mcp__ironbee-devtools__idt_content_start-recording` before anything else — the gate blocks the other ios tools until it runs — and `submit-verdict` rejects with `"recording is still active"` unless you call `mcp__ironbee-devtools__idt_content_stop-recording` after the steps below. **Start it right after step 1 and stop it after step 3.** The recording ships to the collector as verification evidence.
+
+1. **Connect to a simulator**: `mcp__ironbee-devtools__idt_device_connect` (list them first with `mcp__ironbee-devtools__idt_device_list-targets` if needed). Name one with `deviceName` (e.g. `iPhone 17`) when none or several are booted. Connecting takes from a few seconds to a few minutes the first time (the simulator boots and a helper is built once): wait for it, do not retry.
+2. **Get the changed app onto the simulator and launch it.** Your edits are not in the simulator until the app is rebuilt and reinstalled. Build it for the simulator with the project's own tooling (for an Xcode project: `xcodebuild -scheme <scheme> -destination 'platform=iOS Simulator,name=<device>' -derivedDataPath <dir> build`), install it (`xcrun simctl install booted <path>/<App>.app`), then `mcp__ironbee-devtools__idt_device_launch-app` with the bundle id. A React Native / Expo / Flutter project uses its own run command. **A device another session is using.** When the connect answers that the device is in use by another IronBee session, do NOT pass `takeOver`: connect to a device the list-targets tool shows as free, or stop and tell the user which session holds it. Taking a device over is the user's decision; two sessions on one device press each other's buttons and read each other's screens. **A build is part of the verification: wait for it in the foreground.** When the changed app has to be rebuilt (a native dependency was added, native code changed), run the build as an ordinary command with a long timeout and wait for it. Do NOT start it in the background and end your turn to wait: when your turn ends the verification ends with no verdict, your tool server is shut down (the device connection and the recording go with it), and the change is released unverified. If one command is not long enough, keep waiting with further commands. Submit a verdict before you stop, whatever happened: a FAIL saying the app could not be built is a verdict.
+3. **Pick an evidence path** per changed code area:
+   - **Device-evidence path** (the change is visible / functional in the UI):
+     - Read the screen: `mcp__ironbee-devtools__idt_a11y_take-ui-snapshot` (it waits until the screen stopped changing). Act on its `ref`s, or on a selector (`identifier` / `label` / `text`); use `x`/`y` only as a last resort.
+     - Drive the app: `mcp__ironbee-devtools__idt_interaction_tap`, `mcp__ironbee-devtools__idt_interaction_input-text` (it clears the field, types, and reports whether the value was `verified`), `mcp__ironbee-devtools__idt_interaction_scroll`, `mcp__ironbee-devtools__idt_interaction_swipe`, `mcp__ironbee-devtools__idt_interaction_back`, `mcp__ironbee-devtools__idt_interaction_press-key` (HOME, ENTER, DELETE, SPACE only; `keyboardVisible: false` in the answer means the key probably went nowhere), `mcp__ironbee-devtools__idt_interaction_deep-link`. After an action that changes the screen, take a new snapshot: the old refs are stale.
+     - Before checking that something survives a relaunch, finish it the way a user would (Done / Save / leave the screen) so the app writes it: ending the app with an editor still open loses the draft, which is not a persistence bug.
+     - Take a screenshot: `mcp__ironbee-devtools__idt_content_take-screenshot` — then STOP and visually analyze it (readability, layout, cut-off content, expected state rendered). The screenshot tells you what the user actually sees.
+     - Take a UI snapshot of the result: `mcp__ironbee-devtools__idt_a11y_take-ui-snapshot` — verify the labels / values / structure match the change.
+     - Screenshot AND UI snapshot are BOTH MANDATORY on this path (the Stop hook checks each) — visual + structural evidence, like the browser cycle's screenshot + aria-snapshot pair.
+   - **Log-evidence path** (the app's log confirms the changed code path executed; for changes with nothing to see):
+     - `mcp__ironbee-devtools__idt_o11y_log-follow` before the action, `mcp__ironbee-devtools__idt_o11y_log-get-followed` after it, `mcp__ironbee-devtools__idt_o11y_log-stop-follow` when done; or `mcp__ironbee-devtools__idt_o11y_log-read` for the last minutes.
+     - Only `Logger` / `os_log` / `NSLog` output is there: a Swift `print` is NOT. Confirm the expected lines appear AND there is no FATAL / ERROR from the app.
+   - **Auxiliary (NOT evidence, they do not count toward the gate):** `mcp__ironbee-devtools__idt_a11y_audit` runs Apple's accessibility audit on the current screen (contrast, missing labels, small tap targets, clipped text) — worth running on a screen you changed, and its findings are advisory. `mcp__ironbee-devtools__idt_settings_set-appearance` (dark mode) and `mcp__ironbee-devtools__idt_settings_set-text-size` (Dynamic Type) let you check a screen under those settings: put them back (`light`, `large`) when done. `mcp__ironbee-devtools__idt_settings_set-location`, `mcp__ironbee-devtools__idt_device_set-orientation`, `mcp__ironbee-devtools__idt_device_set-posture` (a simulator that folds), `mcp__ironbee-devtools__idt_a11y_find-element`, the `mcp__ironbee-devtools__idt_alert_*` tools. `mcp__ironbee-devtools__idt_figma_compare-screen-with-design` scores the simulator screen (or one element, by `ref`) against a Figma node (optional, requires `FIGMA_ACCESS_TOKEN`).
+
+**Speed:** prefer `ref`s (no extra read) and `interactiveOnly: true` snapshots when you only need what can be tapped. Do NOT screenshot after every action: the UI snapshot is the cheap way to confirm state; take a screenshot for what the tree cannot tell (rendering, images, layout) and once as evidence.
+
+**Fewer turns (speed):**
+- **Wait, don't poll.** After an action that starts something slow (a load, a navigation, an animation), call `mcp__ironbee-devtools__idt_sync_wait-for` with a locator (`identifier` / `label` / `text`) and `state: present` / `absent` / `stable`. It polls the screen itself (default 10 s) and answers the element with its `ref`. Do NOT loop snapshot → check → snapshot.
+- **Scroll to an element in one call:** `mcp__ironbee-devtools__idt_interaction_scroll` with `until: { … }` scrolls until the element is on screen and answers its `ref`; `edge-reached` / `no-progress` means it is not in that list.
+- **Repeated taps in one call:** `mcp__ironbee-devtools__idt_interaction_tap` with `count` (e.g. `count: 3` on a "+" button) instead of three calls.
+- **`settle: true`** on the interaction tools waits until the screen stops changing and answers what changed (added / removed lines, refs on the new ones), which is usually enough to go on without a new snapshot. The evidence UI snapshot is still taken once.
+- **Gestures:** `mcp__ironbee-devtools__idt_interaction_drag` (element or point to element or point), `mcp__ironbee-devtools__idt_interaction_pinch` (`scale`, optional `rotationDegrees`), `mcp__ironbee-devtools__idt_interaction_multi-finger-tap`. Each counts as an interaction for the gate.
+- **Screenshots:** `scale: 0.5` when you read the picture back (a quarter of the tokens), `cropTo: { … }` for one element, `normalizeStatusBar: true` for a fixed clock and battery when pictures are compared. `mcp__ironbee-devtools__idt_content_compare-screenshots` compares with a baseline file (changed share + boxes, a diff image); `mcp__ironbee-devtools__idt_content_make-contact-sheet` turns a recording into one picture of the frames where the screen changed. `showTouches: true` on `mcp__ironbee-devtools__idt_content_start-recording` draws the touches into the video.
+- **Auxiliary (NOT evidence):** `mcp__ironbee-devtools__idt_keyboard_status` / `mcp__ironbee-devtools__idt_keyboard_dismiss`, `mcp__ironbee-devtools__idt_clipboard_read` / `mcp__ironbee-devtools__idt_clipboard_write`, `mcp__ironbee-devtools__idt_app_install` / `mcp__ironbee-devtools__idt_app_uninstall` / `mcp__ironbee-devtools__idt_app_clear-data`, `mcp__ironbee-devtools__idt_settings_biometric`, `mcp__ironbee-devtools__idt_notification_push` (an APNs payload to the app), `mcp__ironbee-devtools__idt_settings_reset-keychain` (affects every app on the simulator).
+
+**Batch (speed):** connect + launch-app run standalone first (prerequisites). On the device-evidence path, batch the UI interactions + the UI snapshot into one `ibdt_execute` batch (the compose server's single GLOBAL batch tool — wire name `mcp__ironbee-devtools__ibdt_execute`; there is no `idt_execute`); the snapshot captures the state after the batched interactions, so to assert an intermediate state take a snapshot at that point too. The device-evidence screenshot is usually pixel-judged (a visual change) — take THAT one standalone with `includeBase64: true` so you can see it; batch it only when it's purely gate evidence. Log reads batch together too.
+
+### Verdict fields
+The verdict is platform-agnostic — submit only semantic judgment:
+
+```json
+{
+  "session_id": "<sid>",
+  "status": "pass",
+  "checks": ["Sign-in screen accepts the new e-mail field", "no error in the app log"]
+}
+```
+
+On fail, include `issues`. On pass after a previous fail, include `fixes`. Add a `summary` on every verdict (optional, recommended): Markdown for a reader who sees nothing else, in the platform's shape: bulleted **What was verified** and **What was found**, then a one-sentence **Verdict**.
+
+iOS-cycle pass criteria:
+- **Device-evidence**: the app was launched or driven AND a screenshot was taken AND a UI snapshot was taken AND both show the expected UI state/structure.
+- **Log-evidence**: the app's log was read AND the expected lines are present AND there is no fault / error from the app.
+
+## Multi-cycle (browser + ios simultaneously)
+
+When you edit both a web frontend file (browser-cycle) and an iOS source file (ios-cycle) in the same task, both cycles activate. **Single** `verification-start`, **single** `verdict.json`, **single** retry counter cover both. One platform-agnostic verdict regardless of how many cycles ran:
+
+```json
+{
+  "session_id": "<sid>",
+  "status": "pass",
+  "checks": ["web checkout form renders", "iOS app shows the order confirmation screen"]
+}
+```
+
+For a multi-cycle `pass`, ALL active cycles' pass criteria must hold.
 <!--/IRONBEE:PLATFORM:ios-->
 
 <!--IRONBEE:PLATFORM:terminal-->

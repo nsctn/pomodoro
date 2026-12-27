@@ -1,0 +1,79 @@
+name: IronBee iOS Verification
+
+# DoMateIs iOS .app paketini bir macOS simulatorunde IronBee yapay zeka QA ajaniyla surerek dogrular.
+# Gerekli secret: IRONBEE_API_KEY (console.ironbee.ai > Settings > Account).
+# iOS dogrulamasi yalnizca "platform" modunda calisir; Anthropic anahtari gerekmez.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - 'shared/**'
+      - '.github/workflows/ironbee-ios.yml'
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'ios/**'
+      - 'shared/**'
+      - '.github/workflows/ironbee-ios.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: ironbee-ios-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-ios:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ironbee-ai/ironbee-action@v1
+        with:
+          ironbee_api_key: ${{ secrets.IRONBEE_API_KEY }}
+          verification_type: ios
+          # iOS calistirmasinda duzeltme turu yoktur; sadece rapor edilir.
+          verification_apply_fix: false
+          # ironbee_bind_repository: false
+          app_build_command: >-
+            xcodebuild -project ios/DoMateIs.xcodeproj -scheme DoMateIs
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator'
+            -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO build
+          app_path: ios/build/Build/Products/Debug-iphonesimulator/DoMateIs.app
+          app_id: com.nsctn.domateis
+          verification_context: |
+            DoMateIs is an offline English Pomodoro iOS app (~2s vector splash, no accounts).
+            Fresh install shows "Alert Preference" sheet; saving requests notification permission (allow it).
+            Themes (6) and Clock Styles (4) load from shared JSON config (shared/config/).
+            Tap clock: start/pause. Long-press clock: radial Clock Style overlay.
+            Use Skip/tabs; do not wait for countdowns.
+          verification_prompt: |
+            Verify DoMateIs on fresh install (iOS Simulator):
+
+            1. Onboarding & Local Sound
+               - Post-splash "Alert Preference" sheet defaults to "Silent · Vibration".
+               - Tapping "Sound Notification" reveals 4 chimes, "From Device · Choose audio file", volume slider, and Preview.
+               - Sheet cannot be swiped away before saving; "Save & Continue" triggers notification permission (allow it).
+               - Top bar shows saved summary and persists after relaunch.
+               - In Sound settings, tapping "From Device · Choose audio file" opens the iOS Files picker without crashing; cancelling returns safely.
+
+            2. Timer, Accessibility & Layout
+               - Clean main screen with no cycle dots under clock; timer dial has accessibility label and icons/tabs are >= 48pt.
+               - Start/Pause/Reset, clock tap, mode tabs, and Skip all work cleanly.
+
+            3. Live Radial Clock Selector (Long-Press)
+               - Long-pressing clock opens blurred radial overlay with 4 styles (Classic Dial, Zen Ring, Studio Frame, Chrono 12).
+               - Tapping styles updates clock and title pill live; tapping clock or outside applies and closes.
+
+            4. Settings, Modals & Rotation
+               - Palette sheet switches 6 themes and 4 clock styles live without closing; presets adjust durations.
+               - Bottom of Palette sheet shows "Share App" and "Rate App" pills (>= 48pt); tapping "Share App" opens the iOS share sheet without crashing and dismissing returns cleanly.
+               - Info sheet opens cleanly and also shows "Share App" and "Rate App" pills at the bottom; tapping "Rate App" triggers the review prompt or fallback safely without crashing.
+               - Landscape orientation keeps countdown unclipped; zero crashes or runtime errors in simulator logs.
