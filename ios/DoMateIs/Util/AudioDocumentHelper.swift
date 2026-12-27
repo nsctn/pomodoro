@@ -39,7 +39,11 @@ enum AudioDocumentHelper {
         return full.isEmpty ? NSLocalizedString("sound_custom_fallback_name", comment: "") : full
     }
 
-    static func importAudio(from sourceURL: URL, replacingOldFileName: String? = nil) throws -> ImportedAudio {
+    static func importAudio(
+        from sourceURL: URL,
+        replacingOldFileName: String? = nil,
+        convertForNotification: Bool = false
+    ) throws -> ImportedAudio {
         let didStartAccessing = sourceURL.startAccessingSecurityScopedResource()
         defer {
             if didStartAccessing {
@@ -53,17 +57,19 @@ enum AudioDocumentHelper {
         let fm = FileManager.default
         try fm.createDirectory(at: targetDir, withIntermediateDirectories: true)
 
-        if let old = replacingOldFileName, !old.isEmpty {
-            let oldURL = targetDir.appendingPathComponent(old)
-            try? fm.removeItem(at: oldURL)
-        }
-
         let ext = sourceURL.pathExtension.isEmpty ? "m4a" : sourceURL.pathExtension.lowercased()
         let newFileName = "\(UUID().uuidString).\(ext)"
         let destinationURL = targetDir.appendingPathComponent(newFileName)
         try fm.copyItem(at: sourceURL, to: destinationURL)
 
-        convertToNotificationWav(sourceURL: destinationURL)
+        if let old = replacingOldFileName, !old.isEmpty, old != newFileName {
+            let oldURL = targetDir.appendingPathComponent(old)
+            try? fm.removeItem(at: oldURL)
+        }
+
+        if convertForNotification {
+            convertToNotificationWav(sourceURL: destinationURL)
+        }
 
         return ImportedAudio(
             fileName: newFileName,
@@ -72,23 +78,33 @@ enum AudioDocumentHelper {
         )
     }
 
-    static func removeCustomSound(fileName: String?) {
-        let fm = FileManager.default
+    static func removeCustomSoundFile(fileName: String?) {
         if let url = customSoundURL(forFileName: fileName) {
-            try? fm.removeItem(at: url)
-        }
-        if let wavURL = customNotificationWavURL() {
-            try? fm.removeItem(at: wavURL)
+            try? FileManager.default.removeItem(at: url)
         }
     }
 
+    static func removeCustomNotificationWav() {
+        if let wavURL = customNotificationWavURL() {
+            try? FileManager.default.removeItem(at: wavURL)
+        }
+    }
+
+    static func removeCustomSound(fileName: String?) {
+        removeCustomSoundFile(fileName: fileName)
+        removeCustomNotificationWav()
+    }
+
     /// Converts up to 12 seconds of a local audio file into mono 22050Hz PCM16 WAV for `UNNotificationSound`.
+    /// Removes any previously converted WAV first so a failed conversion never leaves stale audio behind.
     @discardableResult
     static func convertToNotificationWav(sourceURL: URL) -> URL? {
         guard let soundsDir = ChimePlayer.librarySoundsDirectory(),
               let outputURL = customNotificationWavURL() else {
             return nil
         }
+
+        try? FileManager.default.removeItem(at: outputURL)
 
         do {
             try FileManager.default.createDirectory(at: soundsDir, withIntermediateDirectories: true)

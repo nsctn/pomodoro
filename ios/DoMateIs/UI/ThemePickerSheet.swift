@@ -188,10 +188,7 @@ struct ThemePickerSheet: View {
 
                 Button {
                     Haptics.tick()
-                    dismiss()
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
-                        onOpenSoundSettings()
-                    }
+                    onOpenSoundSettings()
                 } label: {
                     HStack {
                         VStack(alignment: .leading, spacing: 3) {

@@ -190,9 +190,12 @@ final class RotationGestureController {
 
     func start() {
         guard !isListening, motionManager.isDeviceMotionAvailable else { return }
-        stateMachine.reset()
         motionManager.deviceMotionUpdateInterval = 1.0 / 30.0
         isListening = true
+
+        queue.addOperation { [weak self] in
+            self?.stateMachine.reset()
+        }
 
         motionManager.startDeviceMotionUpdates(to: queue) { [weak self] motion, _ in
             guard let self, let motion else { return }
@@ -212,10 +215,13 @@ final class RotationGestureController {
                 timestampMs: nowMs
             )
 
-            let emitted = gyroEvent ?? gravityEvent
-            if let emitted {
+            let events = [gyroEvent, gravityEvent].compactMap { $0 }
+            if !events.isEmpty {
                 DispatchQueue.main.async { [weak self] in
-                    self?.onEvent?(emitted)
+                    guard let self else { return }
+                    for event in events {
+                        self.onEvent?(event)
+                    }
                 }
             }
         }
@@ -224,6 +230,7 @@ final class RotationGestureController {
     func stop() {
         guard isListening else { return }
         motionManager.stopDeviceMotionUpdates()
+        queue.cancelAllOperations()
         isListening = false
     }
 }

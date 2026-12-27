@@ -12,12 +12,15 @@ struct SoundPreferenceSheet: View {
 
     @Environment(\.dismiss) private var dismiss
 
+    private let initialCustomFileName: String?
+
     @State private var isSoundSelected: Bool
     @State private var selectedChime: ChimeSound
     @State private var selectedVolume: Double
     @State private var useCustomSound: Bool
     @State private var customFileName: String?
     @State private var customDisplayName: String?
+    @State private var stagedImportedFileNames: [String] = []
     @State private var showFileImporter = false
     @State private var errorMessage: String?
     @State private var savedExplicitly = false
@@ -37,6 +40,7 @@ struct SoundPreferenceSheet: View {
         self.prefs = prefs
         self.isFirstLaunch = isFirstLaunch
         self.onSaved = onSaved
+        self.initialCustomFileName = prefs.customSoundFileName
 
         let initialSoundEnabled = (isFirstLaunch && !prefs.onboardingCompleted) ? false : prefs.soundEnabled
         _isSoundSelected = State(initialValue: initialSoundEnabled)
@@ -165,11 +169,10 @@ struct SoundPreferenceSheet: View {
                             if customActive {
                                 Button {
                                     Haptics.tick()
-                                    let old = customFileName
+                                    // Defer deleting the saved file & notification WAV until Save is pressed.
                                     useCustomSound = false
                                     customFileName = nil
                                     customDisplayName = nil
-                                    AudioDocumentHelper.removeCustomSound(fileName: old)
                                     ChimePlayer.shared.playPreview(sound: selectedChime, volumePercent: Int(selectedVolume))
                                 } label: {
                                     Image(systemName: "xmark")
@@ -292,6 +295,11 @@ struct SoundPreferenceSheet: View {
             ChimePlayer.shared.stopPreview()
             if isFirstLaunch && !savedExplicitly {
                 persistAndNotify()
+            } else if !savedExplicitly {
+                // Dismissed without saving: remove only newly staged imports, keep saved audio intact.
+                for staged in stagedImportedFileNames {
+                    AudioDocumentHelper.removeCustomSoundFile(fileName: staged)
+                }
             }
         }
         .animation(.easeOut(duration: 0.2), value: isSoundSelected)
@@ -391,8 +399,10 @@ struct SoundPreferenceSheet: View {
         do {
             let imported = try AudioDocumentHelper.importAudio(
                 from: pickedURL,
-                replacingOldFileName: customFileName
+                replacingOldFileName: nil,
+                convertForNotification: false
             )
+            stagedImportedFileNames.append(imported.fileName)
             customFileName = imported.fileName
             customDisplayName = imported.displayName
             useCustomSound = true
@@ -410,10 +420,31 @@ struct SoundPreferenceSheet: View {
         prefs.soundEnabled = isSoundSelected
         prefs.selectedChime = selectedChime
         prefs.soundVolume = Int(selectedVolume)
-        let hasCustom = useCustomSound && !(customFileName?.isEmpty ?? true)
-        prefs.useCustomSound = hasCustom
-        prefs.customSoundFileName = customFileName
-        prefs.customSoundName = customDisplayName
+
+        let finalFileName = (useCustomSound && !(customFileName?.isEmpty ?? true)) ? customFileName : nil
+
+        // Clean up any staged files that were not chosen.
+        for staged in stagedImportedFileNames where staged != finalFileName {
+            AudioDocumentHelper.removeCustomSoundFile(fileName: staged)
+        }
+
+        // Remove the previously saved file only when it differs from the newly saved selection.
+        if let initial = initialCustomFileName, !initial.isEmpty, initial != finalFileName {
+            AudioDocumentHelper.removeCustomSoundFile(fileName: initial)
+        }
+
+        // Sync the background notification WAV atomically with the committed selection.
+        if let finalFileName, let url = AudioDocumentHelper.customSoundURL(forFileName: finalFileName) {
+            if finalFileName != initialCustomFileName || AudioDocumentHelper.customNotificationWavURL().map({ !FileManager.default.fileExists(atPath: $0.path) }) == true {
+                AudioDocumentHelper.convertToNotificationWav(sourceURL: url)
+            }
+        } else {
+            AudioDocumentHelper.removeCustomNotificationWav()
+        }
+
+        prefs.useCustomSound = (finalFileName != nil)
+        prefs.customSoundFileName = finalFileName
+        prefs.customSoundName = finalFileName != nil ? customDisplayName : nil
         prefs.onboardingCompleted = true
         onSaved()
     }

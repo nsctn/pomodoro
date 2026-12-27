@@ -170,12 +170,12 @@ final class ChimePlayer: NSObject, AVAudioPlayerDelegate, @unchecked Sendable {
             guard let self else { return }
             self.stopPreviewOnMain()
             self.configureAudioSession()
+            self.completionCallback = onFinished
 
             do {
                 let player = try AVAudioPlayer(data: wavData, fileTypeHint: AVFileType.wav.rawValue)
                 player.volume = gain
                 player.delegate = self
-                self.completionCallback = onFinished
                 self.activePlayer = player
                 if !player.play() {
                     self.finishAndCleanup(triggerError: false)

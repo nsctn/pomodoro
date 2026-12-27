@@ -35,6 +35,9 @@ enum ConfigParsers {
 
     static func doubleValue(from dict: [String: Any], key: String, defaultValue: Double) -> Double {
         if let number = dict[key] as? NSNumber {
+            guard CFGetTypeID(number) != CFBooleanGetTypeID() else {
+                return defaultValue
+            }
             return number.doubleValue
         }
         if let text = dict[key] as? String, let parsed = Double(text) {

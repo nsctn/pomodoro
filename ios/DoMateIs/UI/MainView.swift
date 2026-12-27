@@ -27,6 +27,7 @@ struct MainView: View {
     @State private var showThemeSheet = false
     @State private var showSoundSheet = false
     @State private var soundSheetIsFirstLaunch = false
+    @State private var pendingSoundSheetAfterThemeDismiss = false
 
     @State private var feedbackMessage = ""
     @State private var feedbackVisible = false
@@ -133,7 +134,12 @@ struct MainView: View {
         .sheet(isPresented: $showInfoSheet) {
             InfoSheet(theme: activeTheme)
         }
-        .sheet(isPresented: $showThemeSheet) {
+        .sheet(isPresented: $showThemeSheet, onDismiss: {
+            if pendingSoundSheetAfterThemeDismiss {
+                pendingSoundSheetAfterThemeDismiss = false
+                openSoundSettingsModal()
+            }
+        }) {
             ThemePickerSheet(
                 themes: themes,
                 clockFaces: clockFaces,
@@ -155,7 +161,8 @@ struct MainView: View {
                     timerService.updatePreset(preset)
                 },
                 onOpenSoundSettings: {
-                    openSoundSettingsModal()
+                    pendingSoundSheetAfterThemeDismiss = true
+                    showThemeSheet = false
                 },
                 onRotationGesturesToggled: { enabled in
                     prefs.rotationGesturesEnabled = enabled

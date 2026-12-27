@@ -57,4 +57,26 @@ final class ConfigRepositoryTests: XCTestCase {
         XCTAssertTrue(ThemeRepository.parse(data: broken).isEmpty)
         XCTAssertTrue(ClockFaceRepository.parse(data: broken).isEmpty)
     }
+
+    func testBooleanNumericFieldsFallBackToDefaults() {
+        let json = """
+        {
+          "schemaVersion": 1,
+          "clockFaces": [
+            {
+              "id": "bool_fields",
+              "trackStrokeDp": true,
+              "progressStrokeDp": false,
+              "timeTextSizeSp": true
+            }
+          ]
+        }
+        """.data(using: .utf8)!
+
+        let faces = ClockFaceRepository.parse(data: json)
+        XCTAssertEqual(faces.count, 1)
+        XCTAssertEqual(faces[0].trackStrokeDp, 3.5, accuracy: 0.0001)
+        XCTAssertEqual(faces[0].progressStrokeDp, 6.5, accuracy: 0.0001)
+        XCTAssertEqual(faces[0].timeTextSizeSp, 60.0, accuracy: 0.0001)
+    }
 }
