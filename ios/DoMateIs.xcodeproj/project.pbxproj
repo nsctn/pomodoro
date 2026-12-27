@@ -1,0 +1,538 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		28FDE2E44F55BA57C1CDDECF /* DoMateIsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9497635C08C613A25FF28419 /* DoMateIsApp.swift */; };
+		6D6541463333063B560284EF /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAA38DCD5159059C60AEBD60 /* AppTheme.swift */; };
+		6D8D6D1C9DB80425B5FA0E98 /* ClockFaceSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48B880260D238CAE8C674E37 /* ClockFaceSpec.swift */; };
+		3D175DBB3601012D07976640 /* PomodoroMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8187CF06DF50F5A26DAE81B /* PomodoroMode.swift */; };
+		77880F5698CF921199518B72 /* ChimeSound.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02B15BC19AD07D1570956C94 /* ChimeSound.swift */; };
+		94CD182E90F86F15A9FFAC2F /* TimerState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A458D38DCB5D0D2D9D2C8FB /* TimerState.swift */; };
+		E2521A9916CACA13CEF8F53A /* ConfigParsers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97ECE1232C2FE3C6F157B649 /* ConfigParsers.swift */; };
+		BF0E45E8BF6246C8B1ED5791 /* ThemeRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBC878D2F9F96F3E58B0DC8E /* ThemeRepository.swift */; };
+		06BC5971D74CAEF12BD0FF57 /* ClockFaceRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8C4298F6271FFE4D45A6DD8 /* ClockFaceRepository.swift */; };
+		D2439C1DA008D9312E4482F9 /* NotificationScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCEE1E22C3700E57B85E31A /* NotificationScheduler.swift */; };
+		670F874C3716909F5A9819C5 /* TimerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91A98B871E6C157B00EA4DD7 /* TimerService.swift */; };
+		EAB4167A09643CDE2825831B /* BrandMarkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2BC3C3539DE9085B9EA52E9 /* BrandMarkView.swift */; };
+		1961DA0B7110A5F839374F13 /* UiEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54A7F0270C96D39C7ACE0A41 /* UiEffects.swift */; };
+		826B94619DB2BB8AC4CADDB4 /* CircularTimerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E30596A0DA0A19F3DD0DC46 /* CircularTimerView.swift */; };
+		D8B40FCF497DA1F1533E9C03 /* SplashOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34F22EA03926238AC064FAD5 /* SplashOverlayView.swift */; };
+		66C3EC65BC1C2568B991DF36 /* ClockStyleOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34A81709847F378A4A76638E /* ClockStyleOverlay.swift */; };
+		13FF8868251A4FE4BF951045 /* ThemePickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F53C1672382662928EF9BAA /* ThemePickerSheet.swift */; };
+		50779E6B792ABC2A4710217E /* SoundPreferenceSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 699F2986BA7D25A4E62BFB94 /* SoundPreferenceSheet.swift */; };
+		F5DFE6E30AB385F7A0F6FB45 /* InfoSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37ACF24D0D578ED6AC24C221 /* InfoSheet.swift */; };
+		3837038EA920550AB992568A /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 093113B59953F4F7EB0E60E1 /* MainView.swift */; };
+		EB93D47441BF31AE8D5B3372 /* PreferencesManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BBD2454C898056AA0C88DC6 /* PreferencesManager.swift */; };
+		9CB074EEFAB52D1D1E2CB516 /* ChimePlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 492AF9563B0AB3D05A3DBDED /* ChimePlayer.swift */; };
+		D90A1F3DDF2B64DE5BE6900D /* AudioDocumentHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 018B3BC7653005366AC9DBD8 /* AudioDocumentHelper.swift */; };
+		FCEA9593A9DAF403EE2707C8 /* RotationGestureController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FBD98941AD25E656447AF38 /* RotationGestureController.swift */; };
+		40DFCEEE6D2AF6BD7904C12A /* StoreActionHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56ED9DE09717E3789FAE8A34 /* StoreActionHelper.swift */; };
+		AA0C47F2F109C1A585829776 /* ConfigRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E5241F1F8C2A04DAEBB7907 /* ConfigRepositoryTests.swift */; };
+		7E248B1308DA121AB010DBC1 /* TimerServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DC01CC47FB4114178F0A438 /* TimerServiceTests.swift */; };
+		3EAE0073A6B978D8F65D88FC /* ChimeSynthesizerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B4A2B1556C62A24222C67C2 /* ChimeSynthesizerTests.swift */; };
+		A780B791956D282C1D29CE07 /* RotationGestureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F93ECCA1F67D4EE01E60AB5 /* RotationGestureTests.swift */; };
+		33B3494A00DA63B1FCE68D43 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8861E46E0C2D6D2D4F4251F0 /* Assets.xcassets */; };
+		F84E179993AAF159FFA9111A /* config in Resources */ = {isa = PBXBuildFile; fileRef = F78E3266685A2DE97B7674A7 /* config */; };
+		A9579069C0A397A99FE619CF /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = A189EA3D0C2F239ED3E13B06 /* Localizable.strings */; };
+		ED2A9937CF1B49EBB523D708 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 58C5FA9FCF2415B36AF55DAD /* PrivacyInfo.xcprivacy */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		9B4B5F0F3BFD0409F5967BE5 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 236AD3D2F08E2D7BCA9ABF07 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2C9AF2D3F857527C5E7E5B08;
+			remoteInfo = DoMateIs;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		DFDFB4F7DAD9F28D076F22D3 /* DoMateIs.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DoMateIs.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		19DB00703FA2425AB9FA01C2 /* DoMateIsTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DoMateIsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		E0AE0BB17C6E53215A18BECF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		58C5FA9FCF2415B36AF55DAD /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		8861E46E0C2D6D2D4F4251F0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F78E3266685A2DE97B7674A7 /* config */ = {isa = PBXFileReference; lastKnownFileType = folder; name = config; path = ../shared/config; sourceTree = SOURCE_ROOT; };
+		B2E05DF40E73218565EB160B /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		61748828FC9F87E3AB75EE8F /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/Localizable.strings; sourceTree = "<group>"; };
+		9497635C08C613A25FF28419 /* DoMateIsApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DoMateIsApp.swift"; sourceTree = "<group>"; };
+		AAA38DCD5159059C60AEBD60 /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppTheme.swift"; sourceTree = "<group>"; };
+		48B880260D238CAE8C674E37 /* ClockFaceSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ClockFaceSpec.swift"; sourceTree = "<group>"; };
+		F8187CF06DF50F5A26DAE81B /* PomodoroMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PomodoroMode.swift"; sourceTree = "<group>"; };
+		02B15BC19AD07D1570956C94 /* ChimeSound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ChimeSound.swift"; sourceTree = "<group>"; };
+		1A458D38DCB5D0D2D9D2C8FB /* TimerState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TimerState.swift"; sourceTree = "<group>"; };
+		97ECE1232C2FE3C6F157B649 /* ConfigParsers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ConfigParsers.swift"; sourceTree = "<group>"; };
+		DBC878D2F9F96F3E58B0DC8E /* ThemeRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ThemeRepository.swift"; sourceTree = "<group>"; };
+		D8C4298F6271FFE4D45A6DD8 /* ClockFaceRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ClockFaceRepository.swift"; sourceTree = "<group>"; };
+		ABCEE1E22C3700E57B85E31A /* NotificationScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NotificationScheduler.swift"; sourceTree = "<group>"; };
+		91A98B871E6C157B00EA4DD7 /* TimerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TimerService.swift"; sourceTree = "<group>"; };
+		D2BC3C3539DE9085B9EA52E9 /* BrandMarkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BrandMarkView.swift"; sourceTree = "<group>"; };
+		54A7F0270C96D39C7ACE0A41 /* UiEffects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UiEffects.swift"; sourceTree = "<group>"; };
+		6E30596A0DA0A19F3DD0DC46 /* CircularTimerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CircularTimerView.swift"; sourceTree = "<group>"; };
+		34F22EA03926238AC064FAD5 /* SplashOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SplashOverlayView.swift"; sourceTree = "<group>"; };
+		34A81709847F378A4A76638E /* ClockStyleOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ClockStyleOverlay.swift"; sourceTree = "<group>"; };
+		7F53C1672382662928EF9BAA /* ThemePickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ThemePickerSheet.swift"; sourceTree = "<group>"; };
+		699F2986BA7D25A4E62BFB94 /* SoundPreferenceSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SoundPreferenceSheet.swift"; sourceTree = "<group>"; };
+		37ACF24D0D578ED6AC24C221 /* InfoSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InfoSheet.swift"; sourceTree = "<group>"; };
+		093113B59953F4F7EB0E60E1 /* MainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MainView.swift"; sourceTree = "<group>"; };
+		9BBD2454C898056AA0C88DC6 /* PreferencesManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PreferencesManager.swift"; sourceTree = "<group>"; };
+		492AF9563B0AB3D05A3DBDED /* ChimePlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ChimePlayer.swift"; sourceTree = "<group>"; };
+		018B3BC7653005366AC9DBD8 /* AudioDocumentHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AudioDocumentHelper.swift"; sourceTree = "<group>"; };
+		5FBD98941AD25E656447AF38 /* RotationGestureController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RotationGestureController.swift"; sourceTree = "<group>"; };
+		56ED9DE09717E3789FAE8A34 /* StoreActionHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StoreActionHelper.swift"; sourceTree = "<group>"; };
+		8E5241F1F8C2A04DAEBB7907 /* ConfigRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ConfigRepositoryTests.swift"; sourceTree = "<group>"; };
+		1DC01CC47FB4114178F0A438 /* TimerServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TimerServiceTests.swift"; sourceTree = "<group>"; };
+		1B4A2B1556C62A24222C67C2 /* ChimeSynthesizerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ChimeSynthesizerTests.swift"; sourceTree = "<group>"; };
+		2F93ECCA1F67D4EE01E60AB5 /* RotationGestureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RotationGestureTests.swift"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		C61511A20A648850DF2AC1CF /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		04E81D885B3C975DA9FADB77 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		CBB5EDF91DAE88DE00A9F82B = {
+			isa = PBXGroup;
+			children = (
+				F3C1E9F799D541A0977BFFC2 /* DoMateIs */,
+				9A7B234707976FE93A8ADD52 /* DoMateIsTests */,
+				D4CCFC9580F5FA98EF578012 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D4CCFC9580F5FA98EF578012 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				DFDFB4F7DAD9F28D076F22D3 /* DoMateIs.app */,
+				19DB00703FA2425AB9FA01C2 /* DoMateIsTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		F3C1E9F799D541A0977BFFC2 /* DoMateIs */ = {
+			isa = PBXGroup;
+			children = (
+				9497635C08C613A25FF28419 /* DoMateIsApp.swift */,
+				C059EFEA4329DC3B0D4ADCAD /* Model */,
+				580F773AB4AA864B9F125451 /* Config */,
+				385C35408663EB76F8564976 /* Service */,
+				5402832026FF0D569B876943 /* UI */,
+				00DACB30384880B7788C655C /* Util */,
+				57CAF5705C6DBEA43A9B7570 /* Resources */,
+				E0AE0BB17C6E53215A18BECF /* Info.plist */,
+				58C5FA9FCF2415B36AF55DAD /* PrivacyInfo.xcprivacy */,
+			);
+			path = DoMateIs;
+			sourceTree = "<group>";
+		};
+		C059EFEA4329DC3B0D4ADCAD /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				AAA38DCD5159059C60AEBD60 /* AppTheme.swift */,
+				48B880260D238CAE8C674E37 /* ClockFaceSpec.swift */,
+				F8187CF06DF50F5A26DAE81B /* PomodoroMode.swift */,
+				02B15BC19AD07D1570956C94 /* ChimeSound.swift */,
+				1A458D38DCB5D0D2D9D2C8FB /* TimerState.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		580F773AB4AA864B9F125451 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				97ECE1232C2FE3C6F157B649 /* ConfigParsers.swift */,
+				DBC878D2F9F96F3E58B0DC8E /* ThemeRepository.swift */,
+				D8C4298F6271FFE4D45A6DD8 /* ClockFaceRepository.swift */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		385C35408663EB76F8564976 /* Service */ = {
+			isa = PBXGroup;
+			children = (
+				ABCEE1E22C3700E57B85E31A /* NotificationScheduler.swift */,
+				91A98B871E6C157B00EA4DD7 /* TimerService.swift */,
+			);
+			path = Service;
+			sourceTree = "<group>";
+		};
+		5402832026FF0D569B876943 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				D2BC3C3539DE9085B9EA52E9 /* BrandMarkView.swift */,
+				54A7F0270C96D39C7ACE0A41 /* UiEffects.swift */,
+				6E30596A0DA0A19F3DD0DC46 /* CircularTimerView.swift */,
+				34F22EA03926238AC064FAD5 /* SplashOverlayView.swift */,
+				34A81709847F378A4A76638E /* ClockStyleOverlay.swift */,
+				7F53C1672382662928EF9BAA /* ThemePickerSheet.swift */,
+				699F2986BA7D25A4E62BFB94 /* SoundPreferenceSheet.swift */,
+				37ACF24D0D578ED6AC24C221 /* InfoSheet.swift */,
+				093113B59953F4F7EB0E60E1 /* MainView.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		00DACB30384880B7788C655C /* Util */ = {
+			isa = PBXGroup;
+			children = (
+				9BBD2454C898056AA0C88DC6 /* PreferencesManager.swift */,
+				492AF9563B0AB3D05A3DBDED /* ChimePlayer.swift */,
+				018B3BC7653005366AC9DBD8 /* AudioDocumentHelper.swift */,
+				5FBD98941AD25E656447AF38 /* RotationGestureController.swift */,
+				56ED9DE09717E3789FAE8A34 /* StoreActionHelper.swift */,
+			);
+			path = Util;
+			sourceTree = "<group>";
+		};
+		57CAF5705C6DBEA43A9B7570 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				8861E46E0C2D6D2D4F4251F0 /* Assets.xcassets */,
+				F78E3266685A2DE97B7674A7 /* config */,
+				A189EA3D0C2F239ED3E13B06 /* Localizable.strings */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		9A7B234707976FE93A8ADD52 /* DoMateIsTests */ = {
+			isa = PBXGroup;
+			children = (
+				8E5241F1F8C2A04DAEBB7907 /* ConfigRepositoryTests.swift */,
+				1DC01CC47FB4114178F0A438 /* TimerServiceTests.swift */,
+				1B4A2B1556C62A24222C67C2 /* ChimeSynthesizerTests.swift */,
+				2F93ECCA1F67D4EE01E60AB5 /* RotationGestureTests.swift */,
+			);
+			path = DoMateIsTests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		2C9AF2D3F857527C5E7E5B08 /* DoMateIs */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 51B21914C6D18B60A8BF1273 /* Build configuration list for PBXNativeTarget "DoMateIs" */;
+			buildPhases = (
+				1E989CB70FE18E1717DF1B0B /* Sources */,
+				C61511A20A648850DF2AC1CF /* Frameworks */,
+				FBA5512846AEB87A4798DAD5 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DoMateIs;
+			productName = DoMateIs;
+			productReference = DFDFB4F7DAD9F28D076F22D3 /* DoMateIs.app */;
+			productType = "com.apple.product-type.application";
+		};
+		B5F87C6F11029805D51DCC90 /* DoMateIsTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EA40C9393E80945455E93513 /* Build configuration list for PBXNativeTarget "DoMateIsTests" */;
+			buildPhases = (
+				F2A2FAAA14FFB4385AD349A3 /* Sources */,
+				04E81D885B3C975DA9FADB77 /* Frameworks */,
+				464FB5A5DB1E2D7C7E818E96 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				72D3118BFE8DE5A50A530C7B /* PBXTargetDependency */,
+			);
+			name = DoMateIsTests;
+			productName = DoMateIsTests;
+			productReference = 19DB00703FA2425AB9FA01C2 /* DoMateIsTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		236AD3D2F08E2D7BCA9ABF07 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					2C9AF2D3F857527C5E7E5B08 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					B5F87C6F11029805D51DCC90 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = 2C9AF2D3F857527C5E7E5B08;
+					};
+				};
+			};
+			buildConfigurationList = 2FD8036B82B8512D6F0EEDF2 /* Build configuration list for PBXProject "DoMateIs" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				tr,
+				Base,
+			);
+			mainGroup = CBB5EDF91DAE88DE00A9F82B;
+			productRefGroup = D4CCFC9580F5FA98EF578012 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				2C9AF2D3F857527C5E7E5B08 /* DoMateIs */,
+				B5F87C6F11029805D51DCC90 /* DoMateIsTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		FBA5512846AEB87A4798DAD5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				33B3494A00DA63B1FCE68D43 /* Assets.xcassets in Resources */,
+				F84E179993AAF159FFA9111A /* config in Resources */,
+				A9579069C0A397A99FE619CF /* Localizable.strings in Resources */,
+				ED2A9937CF1B49EBB523D708 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		464FB5A5DB1E2D7C7E818E96 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1E989CB70FE18E1717DF1B0B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				28FDE2E44F55BA57C1CDDECF /* DoMateIsApp.swift in Sources */,
+				6D6541463333063B560284EF /* AppTheme.swift in Sources */,
+				6D8D6D1C9DB80425B5FA0E98 /* ClockFaceSpec.swift in Sources */,
+				3D175DBB3601012D07976640 /* PomodoroMode.swift in Sources */,
+				77880F5698CF921199518B72 /* ChimeSound.swift in Sources */,
+				94CD182E90F86F15A9FFAC2F /* TimerState.swift in Sources */,
+				E2521A9916CACA13CEF8F53A /* ConfigParsers.swift in Sources */,
+				BF0E45E8BF6246C8B1ED5791 /* ThemeRepository.swift in Sources */,
+				06BC5971D74CAEF12BD0FF57 /* ClockFaceRepository.swift in Sources */,
+				D2439C1DA008D9312E4482F9 /* NotificationScheduler.swift in Sources */,
+				670F874C3716909F5A9819C5 /* TimerService.swift in Sources */,
+				EAB4167A09643CDE2825831B /* BrandMarkView.swift in Sources */,
+				1961DA0B7110A5F839374F13 /* UiEffects.swift in Sources */,
+				826B94619DB2BB8AC4CADDB4 /* CircularTimerView.swift in Sources */,
+				D8B40FCF497DA1F1533E9C03 /* SplashOverlayView.swift in Sources */,
+				66C3EC65BC1C2568B991DF36 /* ClockStyleOverlay.swift in Sources */,
+				13FF8868251A4FE4BF951045 /* ThemePickerSheet.swift in Sources */,
+				50779E6B792ABC2A4710217E /* SoundPreferenceSheet.swift in Sources */,
+				F5DFE6E30AB385F7A0F6FB45 /* InfoSheet.swift in Sources */,
+				3837038EA920550AB992568A /* MainView.swift in Sources */,
+				EB93D47441BF31AE8D5B3372 /* PreferencesManager.swift in Sources */,
+				9CB074EEFAB52D1D1E2CB516 /* ChimePlayer.swift in Sources */,
+				D90A1F3DDF2B64DE5BE6900D /* AudioDocumentHelper.swift in Sources */,
+				FCEA9593A9DAF403EE2707C8 /* RotationGestureController.swift in Sources */,
+				40DFCEEE6D2AF6BD7904C12A /* StoreActionHelper.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F2A2FAAA14FFB4385AD349A3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0C47F2F109C1A585829776 /* ConfigRepositoryTests.swift in Sources */,
+				7E248B1308DA121AB010DBC1 /* TimerServiceTests.swift in Sources */,
+				3EAE0073A6B978D8F65D88FC /* ChimeSynthesizerTests.swift in Sources */,
+				A780B791956D282C1D29CE07 /* RotationGestureTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		72D3118BFE8DE5A50A530C7B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2C9AF2D3F857527C5E7E5B08 /* DoMateIs */;
+			targetProxy = 9B4B5F0F3BFD0409F5967BE5 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		A189EA3D0C2F239ED3E13B06 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				B2E05DF40E73218565EB160B /* en */,
+				61748828FC9F87E3AB75EE8F /* tr */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		33212F43470B91FD009CA40D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		147D2B70613A79CB3239705A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		1B0F21BE29A23A53912FCD0D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 6;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = DoMateIs/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.2.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nsctn.domateis;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		03277EE4B4285F5FECAEDA75 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 6;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = DoMateIs/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.2.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nsctn.domateis;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		FF170B24D66E118012A36E00 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 6;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.2.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nsctn.domateis.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DoMateIs.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/DoMateIs";
+			};
+			name = Debug;
+		};
+		B8F02734B35F6C37B29BCEC5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 6;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.2.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nsctn.domateis.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DoMateIs.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/DoMateIs";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2FD8036B82B8512D6F0EEDF2 /* Build configuration list for PBXProject "DoMateIs" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				33212F43470B91FD009CA40D /* Debug */,
+				147D2B70613A79CB3239705A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		51B21914C6D18B60A8BF1273 /* Build configuration list for PBXNativeTarget "DoMateIs" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1B0F21BE29A23A53912FCD0D /* Debug */,
+				03277EE4B4285F5FECAEDA75 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		EA40C9393E80945455E93513 /* Build configuration list for PBXNativeTarget "DoMateIsTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FF170B24D66E118012A36E00 /* Debug */,
+				B8F02734B35F6C37B29BCEC5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 236AD3D2F08E2D7BCA9ABF07 /* Project object */;
+}

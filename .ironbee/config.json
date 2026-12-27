@@ -21,7 +21,7 @@
     "enable": true
   },
   "ios": {
-    "enable": false
+    "enable": true
   },
   "terminal": {
     "enable": false

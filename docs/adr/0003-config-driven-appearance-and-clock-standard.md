@@ -1,10 +1,10 @@
 # ADR-0003: Konfigürasyon Tabanlı Görünüm ve Saat Kadranı Standardı
 
 - **Durum:** Kabul Edildi
-- **Tarih:** 2026-12-25
+- **Tarih:** 2026-12-25 (2026-12-27 monorepo güncellemesi)
 
 ## Bağlam
-Başlangıçta hem renk temaları hem de saat kadranının kalınlık, çentik ve tipografi değerleri doğrudan Kotlin sınıflarının içine gömülüydü. Ayrıca saatin altındaki 4 döngü noktası (cycle dots) görsel olarak dikkat dağıtıyor ve gerçek bir fayda sunmuyordu. Hem renk hem de saat şekli/geometrisi için tutarlı bir standart ve kolayca genişletilebilir bir yapılandırma mekanizması gereklidir.
+Hem renk temaları hem de saat kadranının kalınlık, çentik ve tipografi değerleri kod içine gömülü olmak yerine tek bir şemayla yönetilmelidir. Monorepo yapısına geçişle birlikte Android ve iOS'un ayrı kopyalar tutmak yerine doğrudan aynı JSON dosyalarını tüketmesi gerekir.
 
 ## Karar
 1. **Saat Kadranı Standardı (`ClockFaceSpec`):**
@@ -15,16 +15,17 @@ Başlangıçta hem renk temaları hem de saat kadranının kalınlık, çentik v
    - `tickStyle`: `watch_60` | `quarters_12` | `none`
    - `showTipDot` / `tipDotRadiusDp`: ilerleme ucu işaretçisi
    - `timeTextSizeSp` / `timeWeight` (`light` | `regular` | `medium`) / `showSubtitle`: tipografi ve mod etiketi standardı
-2. **Deklaratif JSON Konfigürasyon Dosyaları (`assets/config/`):**
-   - `app/src/main/assets/config/themes.json` — Tüm renk paletleri ve çok dilli etiketleri (`labels`).
-   - `app/src/main/assets/config/clock_faces.json` — Tüm saat kadranı stilleri ve çok dilli etiketleri (`labels`).
-   - Yerelleştirilmiş etiketlerin JSON içinde tutulması sayesinde yeni bir tema veya saat stili eklemek için yalnızca ilgili JSON dosyası düzenlenir; R8 `isShrinkResources = true` altında kaynak silinmesi riski de ortadan kalkar.
-   - Eksik/bozuk konfigürasyon durumunda kod güvenli varsayılanlara (`AppTheme.DEFAULT`, `ClockFaceSpec.DEFAULT`) düşer.
+2. **Tek Kaynak Deklaratif JSON Konfigürasyonları (`shared/config/`):**
+   - `shared/config/themes.json` — Tüm renk paletleri ve çok dilli etiketleri (`labels`).
+   - `shared/config/clock_faces.json` — Tüm saat kadranı stilleri ve çok dilli etiketleri (`labels`).
+   - **Android:** `android/app/build.gradle.kts` içinde `assets.srcDirs("src/main/assets", "../../shared")` ile `assets/config/` olarak paketlenir.
+   - **iOS:** `ios/DoMateIs.xcodeproj` içindeki `config` klasör referansı `../shared/config` dizinine bağlanarak `DoMateIs.app/config/` olarak paketlenir.
+   - Eksik/bozuk konfigürasyon durumunda kod güvenli varsayılanlara (`AppTheme.DEFAULT` / `AppTheme.default`, `ClockFaceSpec.DEFAULT` / `ClockFaceSpec.default`) düşer.
 3. **Minimalist Ana Ekran Standardı & Canlı Kadran Seçici:**
    - Saat kadranının altındaki 4 döngü noktası kaldırılmıştır; 4 odak sonrası uzun mola kuralı arka planda `TimerService` içinde sessizce çalışmaya devam eder.
    - Ana ekran yalnızca üst çubuk, mod seçici, standart saat kadranı ve temel kontrol butonlarından oluşur.
-   - Saate uzun basıldığında `ClockStyleOverlay` arka planı bulanıklaştırıp (API 31+ `RenderEffect`, altı için yarı saydam perde) saati öne çıkarır ve `clock_faces.json` içindeki stilleri dairesel seçim bileziği olarak canlı önizlemeyle sunar. İlk kullanımda ek bir engelleyici onboarding modalı açmak yerine, ana ekranda tek seferlik sessiz bir ipucu gösterilir.
+   - Saate uzun basıldığında `ClockStyleOverlay` arka planı bulanıklaştırıp saati öne çıkarır ve `clock_faces.json` içindeki stilleri dairesel seçim bileziği olarak canlı önizlemeyle sunar. İlk kullanımda tek seferlik sessiz bir ipucu gösterilir.
 
 ## Sonuçlar
-- Yeni bir tema veya saat kadranı eklemek tek bir JSON girdisiyle mümkündür (Open/Closed Principle).
-- `CircularTimerView` tüm şekil ve çentik geometrisini `onSizeChanged` / `applySpec` aşamasında önbelleğe alır; `onDraw` içinde nesne tahsisi (allocation) yapmadan 60fps akıcılığını korur.
+- Yeni bir tema veya saat kadranı eklemek `shared/config/` altında tek bir JSON girdisiyle **her iki platformda aynı anda** mümkündür (Open/Closed Principle).
+- `CircularTimerView` tüm şekil ve çentik geometrisini önbelleğe alır / deterministik çizer ve akıcı kare hızını korur.

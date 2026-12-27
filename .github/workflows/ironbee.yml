@@ -1,6 +1,6 @@
-name: IronBee Verification
+name: IronBee Android Verification
 
-# DoMateIs'in debug APK'sini bir emulatorde IronBee yapay zeka QA ajaniyla surerek dogrular.
+# DoMateIs Android debug APK'sini bir emulatorde IronBee yapay zeka QA ajaniyla surerek dogrular.
 # Gerekli secret: IRONBEE_API_KEY (console.ironbee.ai > Settings > Account).
 # Android dogrulamasi yalnizca "platform" modunda calisir; Anthropic anahtari gerekmez.
 # Ozel (private) repoda IronBee GitHub App'in bu repoya kurulu olmasi gerekir
@@ -11,20 +11,14 @@ on:
   push:
     branches: [main]
     paths:
-      - 'app/**'
-      - 'build.gradle.kts'
-      - 'settings.gradle.kts'
-      - 'gradle.properties'
-      - 'gradle/**'
+      - 'android/**'
+      - 'shared/**'
       - '.github/workflows/ironbee.yml'
   pull_request:
     types: [opened, synchronize, reopened]
     paths:
-      - 'app/**'
-      - 'build.gradle.kts'
-      - 'settings.gradle.kts'
-      - 'gradle.properties'
-      - 'gradle/**'
+      - 'android/**'
+      - 'shared/**'
       - '.github/workflows/ironbee.yml'
   workflow_dispatch:
 
@@ -34,7 +28,7 @@ permissions:
   issues: write
 
 concurrency:
-  group: ironbee-${{ github.event.pull_request.number || github.ref }}
+  group: ironbee-android-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -62,14 +56,14 @@ jobs:
           # Android calistirmasinda duzeltme turu yoktur; sadece rapor edilir.
           verification_apply_fix: false
           # ironbee_bind_repository: false
-          app_build_command: gradle assembleDebug --no-daemon
-          app_path: app/build/outputs/apk/debug/app-debug.apk
+          app_build_command: gradle -p android assembleDebug --no-daemon
+          app_path: android/app/build/outputs/apk/debug/app-debug.apk
           app_id: com.nsctn.domateis
           device_image: google_apis
           verification_context: |
             DoMateIs is an offline English Pomodoro app (~2.5s splash, no accounts).
             Fresh install shows "Alert Preference" sheet; saving requests notification permission (allow it).
-            Themes (6) and Clock Styles (4) load from JSON config.
+            Themes (6) and Clock Styles (4) load from shared JSON config (shared/config/).
             Tap clock: start/pause. Long-press clock: radial Clock Style overlay.
             Use Skip/tabs; do not wait for countdowns.
           verification_prompt: |

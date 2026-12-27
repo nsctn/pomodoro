@@ -3,6 +3,10 @@ name: Build DoMateIs Android App
 on:
   push:
     branches: [ main, master ]
+    paths:
+      - 'android/**'
+      - 'shared/**'
+      - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 
 permissions:
@@ -28,7 +32,7 @@ jobs:
           gradle-version: '8.13'
 
       - name: Build Debug APK & Release AAB
-        run: gradle assembleDebug bundleRelease --no-daemon
+        run: gradle -p android assembleDebug bundleRelease --no-daemon
 
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
@@ -37,16 +41,16 @@ jobs:
           name: DoMateIs-build-outputs
           retention-days: 3
           path: |
-            app/build/outputs/apk/debug/app-debug.apk
-            app/build/outputs/bundle/release/app-release.aab
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/bundle/release/app-release.aab
 
       - name: Publish Debug APK to GitHub Releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          VERSION=$(grep -E 'versionName\s*=' app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')
+          VERSION=$(grep -E 'versionName\s*=' android/app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')
           TAG="v${VERSION}"
           APK_NAME="DoMateIs-${TAG}-debug.apk"
-          cp app/build/outputs/apk/debug/app-debug.apk "${APK_NAME}"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "${APK_NAME}"
           gh release upload "${TAG}" "${APK_NAME}" --clobber || \
           gh release create "${TAG}" "${APK_NAME}" --title "DoMateIs ${TAG}" --notes "Automated Debug APK build for ${TAG}"
