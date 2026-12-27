@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.Dialog
 import android.content.Context
 import android.content.res.ColorStateList
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
@@ -166,7 +167,38 @@ object UiEffects {
             bottomMargin = dp(14)
         })
 
-        val scroll = ScrollView(context).apply {
+        fun applySheetWindowWidth(config: Configuration? = null) {
+            val dm = context.resources.displayMetrics
+            val maxSheetWidthPx = (480f * dm.density).toInt()
+            val screenWidthDp = config?.screenWidthDp ?: context.resources.configuration.screenWidthDp
+            val isWiderThanMax = if (
+                screenWidthDp != Configuration.SCREEN_WIDTH_DP_UNDEFINED &&
+                screenWidthDp > 0
+            ) {
+                screenWidthDp > 480
+            } else {
+                dm.widthPixels > maxSheetWidthPx
+            }
+            val targetWidth = if (isWiderThanMax) maxSheetWidthPx else ViewGroup.LayoutParams.MATCH_PARENT
+            dialog.window?.let { win ->
+                if (win.attributes?.width != targetWidth) {
+                    win.setLayout(targetWidth, ViewGroup.LayoutParams.WRAP_CONTENT)
+                }
+            }
+        }
+
+        val scroll = object : ScrollView(context) {
+            override fun onAttachedToWindow() {
+                super.onAttachedToWindow()
+                applySheetWindowWidth()
+            }
+
+            override fun onConfigurationChanged(newConfig: Configuration) {
+                super.onConfigurationChanged(newConfig)
+                applySheetWindowWidth(newConfig)
+                post { applySheetWindowWidth() }
+            }
+        }.apply {
             isVerticalScrollBarEnabled = false
             overScrollMode = View.OVER_SCROLL_NEVER
             addView(
@@ -180,14 +212,8 @@ object UiEffects {
 
         dialog.setContentView(scroll)
 
-        val screenWidth = context.resources.displayMetrics.widthPixels
-        val maxSheetWidth = dp(480)
-        val targetWidth = if (screenWidth > maxSheetWidth) maxSheetWidth else ViewGroup.LayoutParams.MATCH_PARENT
-
-        dialog.window?.apply {
-            setLayout(targetWidth, ViewGroup.LayoutParams.WRAP_CONTENT)
-            setGravity(Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL)
-        }
+        dialog.window?.setGravity(Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL)
+        applySheetWindowWidth()
 
         sheetContainer.translationY = 48f * d
         sheetContainer.alpha = 0f

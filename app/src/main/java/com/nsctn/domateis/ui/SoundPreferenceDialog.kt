@@ -407,10 +407,12 @@ object SoundPreferenceDialog {
         val volumeSeekBar = SeekBar(context).apply {
             max = seekMax
             progress = (selectedVolume - PreferencesManager.MIN_VOLUME).coerceIn(0, seekMax)
+            minimumHeight = dp(48)
+            contentDescription = context.getString(R.string.sound_volume_label)
             progressTintList = ColorStateList.valueOf(theme.focusAccent)
             thumbTintList = ColorStateList.valueOf(theme.focusAccent)
             progressBackgroundTintList = ColorStateList.valueOf(theme.surfaceElevated)
-            setPadding(dp(4), dp(10), dp(4), dp(4))
+            setPadding(dp(8), dp(14), dp(8), dp(14))
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                     selectedVolume = (PreferencesManager.MIN_VOLUME + progress)
@@ -427,7 +429,7 @@ object SoundPreferenceDialog {
         }
         volumeCard.addView(volumeSeekBar, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
+            dp(48)
         ).apply {
             topMargin = dp(4)
         })
